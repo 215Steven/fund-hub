@@ -39,7 +39,8 @@ h1{font-size:clamp(1.6rem,4.4vw,2.3rem);font-weight:800;line-height:1.25;text-wr
 .card+.card{margin-top:16px}
 .ct{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.08rem;margin-bottom:16px}
 .ct i{width:12px;height:12px;border-radius:4px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.grid>*{min-width:0}
 .full{grid-column:1/-1}
 label{display:block;font-weight:600;font-size:.9rem;color:var(--muted);margin-bottom:6px}
 .in{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:0 14px;transition:border-color .15s,background .15s}
@@ -322,7 +323,7 @@ function run(){
       ? `每月自己付 <b>${fmt(sSelf)}</b> 元` + (more>0?`，多付 <span class="up">${fmt(more)}</span> 元`:'')
       : `仍付得完，每月多出 <b>${fmt(-sSelf)}</b> 元`)
     + (reserve>0 && gross>0 ? `<br><span class="st-t">配息全停時</span>備用金 ${wan(reserve)} 約可撐 <span class="ok">${Math.floor(reserve/gross)} 個月</span>` : '');
-  $('adv-sum').textContent = [BUF?'升息緩衝 0.5%':'無升息緩衝', G?`寬限 ${G} 個月`:'無寬限期', LEVp?`槓桿 ${LEVp}%`:'不用槓桿'].join('・');
+  $('adv-sum').textContent = [BUF?'升息緩衝 0.5%':'無升息緩衝', G?`寬限 ${G} 個月`:'無寬限期', LEVp?`槓桿 ${LEVp}%`:''].filter(Boolean).join('・');
   const gl=$('r-grace');
   if(G){
     gl.hidden=false;
