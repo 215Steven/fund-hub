@@ -154,6 +154,37 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
 .site-foot p{margin-top:8px}
 .site-foot a{color:var(--muted)}
 @media(min-width:900px){.site-foot{padding-bottom:48px!important}}
+/* ── 手機／平板／桌機 ── */
+@media (pointer:coarse){
+  .quick button{min-height:40px;padding:6px 12px}
+  .sl::-webkit-slider-thumb{width:30px;height:30px}
+}
+@media(max-width:420px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .wrap{padding-left:14px;padding-right:14px}
+  .card{padding:18px 16px}
+  .res{padding:22px 18px}
+}
+@media(min-width:700px) and (max-width:899px){
+  .layout{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
+  .side{position:sticky;top:16px}
+  .layout .grid{grid-template-columns:minmax(0,1fr)}
+  .dock{display:none!important}
+  .wrap{padding-bottom:48px}
+  .site-foot{padding-bottom:48px!important}
+}
+@media(min-width:1200px){ .wrap{max-width:1120px} }
+@media(max-width:640px){
+  .tbl th:first-child,.tbl td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 var(--line)}
+  .tbl thead th:first-child,.tbl tfoot td:first-child{background:var(--bg)}
+  .tbl th:nth-child(3),.tbl td:nth-child(3){display:none}
+  th,td{padding:9px 10px}
+  .sh-top{padding:14px 16px}.sh-body{padding:14px 16px 28px}
+}
+@media(orientation:landscape) and (max-height:500px){
+  dialog{max-height:96vh}
+  .dock{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body>
@@ -353,6 +384,11 @@ function schedule(){
 }
 
 const CH={W:640,H:230,L:54,R:12,T:16,B:30};
+function fitChart(svg){
+  const w=Math.max(300,Math.round(svg.getBoundingClientRect().width||640));
+  CH.W=w; CH.H=w<480?210:230; CH.L=w<480?46:54;
+  svg.setAttribute('viewBox',`0 0 ${w} ${CH.H}`);
+}
 function axes(max,years,X,Y){
   const {W,H,L,R,T,B}=CH; let g='';
   for(let i=0;i<=3;i++){ const v=max*i/3, yy=Y(v);
@@ -376,7 +412,7 @@ function bindTip(svg,years,X,render){
 
 /* A：每年貸款的分擔（堆疊長條） */
 function drawA(yrs,years){
-  const svg=$('chartA'), {W,H,L,R,T,B}=CH;
+  const svg=$('chartA'); fitChart(svg); const {W,H,L,R,T,B}=CH;
   const max=Math.max(...yrs.map(r=>Math.max(r.yp,r.yd)),1)*1.08;
   const bw=(W-L-R)/years, X=v=>L+bw*v, Y=v=>T+(H-T-B)*(1-v/max);
   const base=axes(max,years,X,Y);
@@ -403,7 +439,7 @@ function drawA(yrs,years){
 
 /* B：剩下的貸款 vs 配息資產 */
 function drawB(pts,years){
-  const svg=$('chartB'), {W,H,L,R,T,B}=CH;
+  const svg=$('chartB'); fitChart(svg); const {W,H,L,R,T,B}=CH;
   const asset=S.invested+S.reserve;
   const max=Math.max(pts[0].bal,asset)*1.08;
   const X=v=>L+(W-L-R)*v/years, Y=v=>T+(H-T-B)*(1-v/max);
@@ -470,7 +506,8 @@ function buildDetail(){
   drawA(yrs,years); drawB(pts,years);
 }
 
-function openDetail(){ if(!S){ $('loan').focus(); return; } buildDetail(); $('detail').showModal(); $('close').focus(); }
+function openDetail(){ if(!S){ $('loan').focus(); return; } $('detail').showModal(); buildDetail(); $('close').focus(); }
+let rzT; addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ if($('detail').open) buildDetail(); },150); });
 $('open-detail').addEventListener('click',openDetail);
 $('open-detail-2').addEventListener('click',openDetail);
 $('close').addEventListener('click',()=>$('detail').close());
