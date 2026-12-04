@@ -58,6 +58,13 @@
   .seg button.on{background:var(--blue);color:#fff}
   .seg button:disabled{color:#b6c0cf;cursor:not-allowed;background:#f8fafc}
   .period{font-size:12.5px;color:var(--muted)}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0 8px;font-size:13px;color:var(--muted)}
+  .legend:empty{display:none}
+  .legend span{display:inline-flex;align-items:center;gap:7px;min-width:0;max-width:100%}
+  .legend i{flex:none;width:16px;height:3px;border-radius:2px}
+  .legend b{color:var(--navy);font-weight:700}
+  .legend em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+  @media (max-width:620px){.legend em{display:none}}
 
   /* 走勢圖 */
   .chart{position:relative;width:100%;min-height:240px}
@@ -71,10 +78,11 @@
 
   /* 並排表 */
   .tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13.5px}
-  .tbl th,.tbl td{padding:8px 8px;border-bottom:1px solid #eef2f6;text-align:right;vertical-align:top;font-variant-numeric:tabular-nums}
+  .tbl th,.tbl td{padding:9px 8px;border-bottom:1px solid #eef2f6;text-align:center;vertical-align:top;font-variant-numeric:tabular-nums}
   .tbl th:first-child,.tbl td:first-child{text-align:left;color:var(--muted);font-weight:500;width:120px}
-  .tbl thead th{vertical-align:bottom;font-weight:600;color:var(--navy);border-bottom:2px solid #dde5f0}
-  .tbl thead .bar{display:block;height:4px;border-radius:2px;margin-bottom:6px}
+  .tbl thead th{vertical-align:top;font-weight:600;color:var(--navy);border-bottom:2px solid #dde5f0;padding-top:4px}
+  .tbl tbody tr:not(.sec):hover td{background:#fafcff}
+  .tbl thead .bar{display:block;height:4px;border-radius:2px;margin:0 auto 8px;width:100%}
   .tbl thead .cd{display:block;font-size:13.5px}
   .tbl thead .nm{display:block;font-size:11.5px;font-weight:400;color:var(--muted);line-height:1.4;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -126,13 +134,14 @@
       </div>
       <span class="period" id="period"></span>
     </div>
-    <div class="chart" id="chart"><div class="msg">加入 2 檔以上就會顯示走勢比較。</div><div class="tip" id="tip"></div></div>
+    <div class="legend" id="legend"></div>
+    <div class="chart" id="chart"><div class="msg">資料載入中…</div><div class="tip" id="tip"></div></div>
     <p class="note" id="chartNote"></p>
   </section>
 
   <section class="card" id="tblCard">
     <h2>數字並排</h2>
-    <div id="tbl"><div class="empty">加入 2 檔以上就會顯示比較表。</div></div>
+    <div id="tbl"><div class="empty">資料載入中…</div></div>
   </section>
 
   <p class="disc">
@@ -354,6 +363,7 @@
   }
 
   function setChartMsg(t) {
+    $('legend').innerHTML = '';
     $('chart').innerHTML = '<div class="msg">' + esc(t) + '</div><div class="tip" id="tip"></div>';
   }
 
@@ -470,6 +480,9 @@
       '<rect x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="transparent" id="hit"/></svg>' +
       '<div class="tip" id="tip"></div>';
     view = { series: series, X: X, t0: t0, t1: t1, L: L, R: R, W: W };
+    $('legend').innerHTML = series.map(function (s) {
+      return '<span><i style="background:' + s.color + '"></i><b>' + esc(s.code) + '</b><em>' + esc(funds[s.code].name) + '</em></span>';
+    }).join('');
     var svg = box.querySelector('svg');
     svg.addEventListener('pointermove', hover);
     svg.addEventListener('pointerdown', hover);
