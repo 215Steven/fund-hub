@@ -207,10 +207,8 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
             <div class="quick" aria-label="常用年期"><button type="button" data-set="term:7">7</button><button type="button" data-set="term:10">10</button><button type="button" data-set="term:20">20</button><button type="button" data-set="term:30">30</button></div></div>
           <div class="full"><div class="lev-h"><label for="yield">年化配息率</label><span class="yv"><input id="yield" inputmode="decimal" value="8" aria-label="年化配息率數值">%</span></div>
             <input type="range" class="sl" id="yield-r" min="0" max="15" step="0.1" value="8" aria-label="年化配息率拉桿（%）"></div>
-          <div><label for="resv">先留備用金</label><div class="in"><input id="resv" inputmode="decimal" value="10"><span>%</span></div>
-            <div class="quick" aria-label="常用備用金比例"><button type="button" data-set="resv:0">不留</button><button type="button" data-set="resv:10">10</button><button type="button" data-set="resv:20">20</button></div></div>
-          <div><label for="fee">手續雜費</label><div class="in"><input id="fee" inputmode="decimal" value="0"><span>%</span></div>
-            <div class="quick" aria-label="常用手續雜費比例"><button type="button" data-set="fee:0">0</button><button type="button" data-set="fee:1">1</button><button type="button" data-set="fee:2">2</button></div></div>
+          <div class="full"><label for="resv">防禦資金（備用金＋手續費）</label><div class="in"><input id="resv" inputmode="decimal" value="10"><span>%</span></div>
+            <div class="quick" aria-label="常用防禦資金比例"><button type="button" data-set="resv:0">不留</button><button type="button" data-set="resv:10">10</button><button type="button" data-set="resv:15">15</button><button type="button" data-set="resv:20">20</button></div></div>
           <div class="full"><div class="hint" id="r-hint">—</div></div>
         </div>
       </form>
@@ -242,7 +240,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
         <span id="r-be" hidden></span>
         <button class="btn" type="button" id="open-detail">查看明細</button>
       </section>
-      <p class="fine">已含 0.5% 升息緩衝（可在進階設定關閉）。手續雜費以貸款金額的百分比估算，從投入金額中扣除。配息與 ETF 市值會變動，未扣稅費，本試算非收益保證，不構成投資建議。</p>
+      <p class="fine">已含 0.5% 升息緩衝（可在進階設定關閉）。防禦資金（備用金＋手續費）以投入金額的百分比估算，先扣除後才拿去配息。配息與 ETF 市值會變動，未扣稅費，本試算非收益保證，不構成投資建議。</p>
     </aside>
   </div>
 </div>
@@ -319,9 +317,8 @@ function run(){
   const m=r/1200;
   const gPay=P*m;                      // 寬限期：只繳利息
   const pay=amort(P,m,n-G);            // 寬限期後：本利攤還
-  const FEE=Math.min(10,num('fee')), feeAmt=P*FEE/100;
-  const net=Math.max(0,inv-feeAmt);
-  const invested=net*(1-res/100), reserve=net-invested;
+  const FEE=0, feeAmt=0;               // 手續費已併入防禦資金
+  const invested=inv*(1-res/100), reserve=inv-invested;
   let LEVp=+$('lev').value; const LR=num('levRate');
   $('lev-o').textContent = LEVp ? LEVp+'%' : '不用'; $('lev').setAttribute('aria-valuetext', LEVp ? '投入金額的 '+LEVp+'%' : '不用');
   $('lev-warn').textContent = LEVp>50 ? '槓桿最多為投入金額的 50%，已用 50% 計算' : '';
@@ -335,7 +332,7 @@ function run(){
   const pct=Math.min(100, pay>0?div/pay*100:0);
   S={P,r,rIn,BUF,years,n,m,G,gPay,pay,inv,invested,reserve,y,res,div,self,gSelf,FEE,feeAmt,LEVp,LR,levAmt,levCost,totalInv,gross};
 
-  $('r-hint').textContent = `手續雜費 ${wan(feeAmt)}（開辦費、代書、設定費等，以貸款金額估）・備用金 ${wan(reserve)}・實際拿去配息 ${wan(invested)}`;
+  $('r-hint').textContent = `防禦資金 ${wan(reserve)}（救急的備用金，加上開辦、代書、設定等手續費）・實際拿去配息 ${wan(invested)}`;
   $('r-pay').textContent=fmt(pay)+' 元';
   $('r-div').textContent=fmt(div)+' 元';
   $('r-pct').textContent=Math.round(pct)+'%';
@@ -353,7 +350,7 @@ function run(){
   $('st-b').innerHTML = `<span class="st-t">配息少 2 成時</span>` + (sSelf>0
       ? `每月自己付 <b>${fmt(sSelf)}</b> 元` + (more>0?`，多付 <span class="up">${fmt(more)}</span> 元`:'')
       : `仍付得完，每月多出 <b>${fmt(-sSelf)}</b> 元`)
-    + (reserve>0 && gross>0 ? `<br><span class="st-t">配息全停時</span>備用金 ${wan(reserve)} 約可撐 <span class="ok">${Math.floor(reserve/gross)} 個月</span>` : '');
+    + (reserve>0 && gross>0 ? `<br><span class="st-t">配息全停時</span>防禦資金 ${wan(reserve)} 約可撐 <span class="ok">${Math.floor(reserve/gross)} 個月</span>（未扣手續費）` : '');
   $('adv-sum').textContent = [BUF?'升息緩衝 0.5%':'無升息緩衝', G?`寬限 ${G} 個月`:'無寬限期', LEVp?`槓桿 ${LEVp}%`:''].filter(Boolean).join('・');
   const gl=$('r-grace');
   if(G){
@@ -481,8 +478,7 @@ function buildDetail(){
     ${gRow}
     <li><span>${G?'寬限期後每月貸款':'每月貸款（本利攤還）'}</span><b>${fmt(pay)} 元</b></li>
     ${G?'':`<li><span>　第一個月：利息 ／ 本金</span><b>${fmt(firstInt)} ／ ${fmt(pay-firstInt)}</b></li>`}
-    ${feeAmt>0?`<li><span>手續雜費（貸款金額 × ${FEE}%）</span><b class="r">${wan(feeAmt)}</b></li>`:''}
-    ${res>0?`<li><span>扣完手續雜費後，先留 ${res}% 備用金</span><b>${wan(reserve)}</b></li>`:''}
+    ${res>0?`<li><span>防禦資金（投入金額 × ${res}%，含備用金與手續費）</span><b>${wan(reserve)}</b></li>`:''}
     ${levAmt>0?`<li><span>槓桿借入（投入金額 × ${LEVp}%）</span><b>${wan(levAmt)}</b></li>`:''}
     <li><span>每月配息 = ${wan(totalInv)} × ${y}% ÷ 12</span><b class="g">− ${fmt(gross)} 元</b></li>
     ${levAmt>0?`<li><span>槓桿利息 = ${wan(levAmt)} × ${LR}% ÷ 12</span><b class="r">＋ ${fmt(levCost)} 元</b></li>`:''}
@@ -501,7 +497,7 @@ function buildDetail(){
     <li><span>　其中利息</span><b class="r">${wan(tInt)}</b></li>
     <li><span>${years} 年配息合計${levAmt>0?'（已扣槓桿利息）':''}</span><b class="g">${wan(tDiv)}</b></li>
     <li class="tot"><span>${tSelf>0?'自己總共付':'配息付完還多出'}</span><b>${wan(Math.abs(tSelf))}</b></li>
-    <li><span>貸款繳完時，配息資金${res>0?'＋備用金':''}${levAmt>0?'＋槓桿部位':''}</span><b>約 ${wan(invested+reserve+levAmt)}（以市值不變估算）</b></li>
+    <li><span>貸款繳完時，配息資金${res>0?'＋防禦資金':''}${levAmt>0?'＋槓桿部位':''}</span><b>約 ${wan(invested+reserve+levAmt)}（以市值不變估算）</b></li>
     ${levAmt>0?`<li><span>　其中槓桿借款仍要還</span><b class="r">${wan(levAmt)}</b></li>`:''}`;
   drawA(yrs,years); drawB(pts,years);
 }
