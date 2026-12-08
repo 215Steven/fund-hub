@@ -110,7 +110,7 @@
     /* 工具頁的 nth-child 規則是在插星號欄之前寫的，插完序號全部 +1， */
     /* 會藏錯欄位（直式平板曾經把「基金名稱」整欄藏掉）。 */
     /* 這裡全改用 data-label / data-col 定位，以後再插欄也不會錯位。 */
-    'table[class$=\"-tbl\"]:not(.div-tbl) > thead > tr > th{font-size:11px;padding:10px 8px;line-height:1.35}' +
+    'table[class$=\"-tbl\"]:not(.div-tbl) > thead > tr > th{font-size:12px;padding:10px 8px;line-height:1.35}' +
     'table[class$=\"-tbl\"]:not(.div-tbl) > tbody > tr > td{font-size:12.5px;padding:10px 8px;line-height:1.4}' +
     'table[class$=\"-tbl\"] > tbody > tr.vr{height:44px}' +
     /* 近6月配息折成兩行會把列擐到 59px，鎖成一行。 */
@@ -156,13 +156,13 @@
     'div[class$="-stats"] > div[class$="-stat"]{display:flex !important;flex-direction:row-reverse;' +
       'align-items:baseline;gap:5px;flex:0 0 auto;padding:5px 10px !important;border-radius:8px}' +
     'div[class$="-stats"] > div[class$="-stat"] > div[class$="-stat-num"]{font-size:14px !important;line-height:1.3}' +
-    'div[class$="-stats"] > div[class$="-stat"] > div[class$="-stat-label"]{font-size:11px !important;' +
+    'div[class$="-stats"] > div[class$="-stat"] > div[class$="-stat-label"]{font-size:12px !important;' +
       'line-height:1.3;opacity:.7;margin:0 !important}' +
     /* 平板還差幾十 px 就塞得下，按鈕縮一點、名稱再窄一點，就不必左右滑。 */
     '@media (max-width:1023px){' +
       'table[class$="-tbl"]:not(.div-tbl) > tbody > tr.vr > td[data-label="操作"] > *,' +
       'table[class$="-tbl"]:not(.div-tbl) > tbody > tr.vr > td[data-label="分析"] > *{' +
-        'font-size:11px !important;padding:4px 7px !important}' +
+        'font-size:12px !important;padding:4px 7px !important}' +
       'table[class$="-tbl"] > thead > tr > th.hub-th + th,' +
       'table[class$="-tbl"] > tbody > tr.vr > td.hub-td + td{min-width:96px !important;width:96px !important}' +
       'table[class$="-tbl"]:not(.div-tbl) > tbody > tr.vr > td.hub-td + td > *{max-width:170px}' +
@@ -177,7 +177,7 @@
     '.hub-gate{max-width:560px;margin:64px auto;padding:0 20px;text-align:center;' +
       'font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC",sans-serif;color:#1f2a37}' +
     '.hub-gate h2{font-size:20px;margin:0 0 10px}' +
-    '.hub-gate p{color:#64748b;font-size:14.5px;line-height:1.75;margin:0 0 22px}' +
+    '.hub-gate p{color:#5b687a;font-size:14.5px;line-height:1.75;margin:0 0 22px}' +
     '.hub-gate .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}' +
     '.hub-gate a{font-size:14px;font-weight:700;text-decoration:none;border-radius:10px;' +
       'padding:11px 18px;border:1.5px solid #e2e8f0;color:#475569;background:#fff}' +

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant-TW">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -72,7 +72,7 @@
   --border:      #d8e4f0;
   --border-soft: #e8f0fa;
   --text:        #1a2535;
-  --muted:       #637080;
+  --muted:       #5b687a;
   --shadow: var(--sh-1);
   --shadow-sm: var(--sh-0);
   --green:       #16a34a;
@@ -143,10 +143,10 @@ a:focus-visible, button:focus-visible {
   gap: 8px;
 }
 .vbct-title-badge {
-  font-size: 9.5px;
+  font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 1.2px;
-  color: rgba(255,255,255,0.55);
+  color: rgba(255,255,255,0.85);
   background: rgba(255,255,255,0.1);
   border: 1px solid rgba(255,255,255,0.18);
   padding: 2px 7px;
@@ -155,8 +155,8 @@ a:focus-visible, button:focus-visible {
   vertical-align: middle;
 }
 .vbct-subtitle {
-  font-size: 11px;
-  opacity: 0.65;
+  font-size: 12px;
+  opacity: 0.92;
   margin-top: 3px;
   letter-spacing: 0.1px;
 }
@@ -216,7 +216,7 @@ a:focus-visible, button:focus-visible {
   letter-spacing: -0.5px;
 }
 .vbct-stat-label {
-  font-size: 10px;
+  font-size: 11.5px;
   color: var(--muted);
   margin-top: 4px;
   text-transform: uppercase;
@@ -315,7 +315,7 @@ a:focus-visible, button:focus-visible {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--muted);
   margin-bottom: 5px;
@@ -372,7 +372,7 @@ a:focus-visible, button:focus-visible {
   overflow: hidden;
 }
 .vbct-row-count {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
   padding: 9px 16px 8px;
   border-bottom: 1px solid var(--border-soft);
@@ -405,7 +405,7 @@ table.vbct-tbl th {
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.4px;
   border-right: 1px solid rgba(255,255,255,0.08);
@@ -431,7 +431,7 @@ table.vbct-tbl th.sort-asc::after  { border-bottom: 5px solid rgba(255,255,255,0
 table.vbct-tbl th.sort-desc::after { border-top: 5px solid rgba(255,255,255,0.9); transform: translateY(0px); }
 table.vbct-tbl th .th-sub {
   font-weight: 400;
-  font-size: 10px;
+  font-size: 11.5px;
   opacity: 0.7;
   display: block;
   margin-top: 1px;
@@ -463,7 +463,7 @@ table.vbct-tbl td.c { text-align: center; }
   display: inline-block;
   padding: 2px 8px;
   border-radius:var(--r-2xs);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: #fff;
   white-space: nowrap;
@@ -472,7 +472,7 @@ table.vbct-tbl td.c { text-align: center; }
 .fb-季配  { background: #0891b2; }
 .fb-半年配 { background: #7c3aed; }
 .fb-年配  { background: #059669; }
-.freq-none { color: #b0b8c4; font-size: 11px; }
+.freq-none { color: #5f6c7e; font-size: 12px; }
 /* Rate color coding */
 .rate-h { color: #dc2626; font-weight: 800; } /* ≥8% 高警示 */
 .rate-m { color: #ea580c; font-weight: 700; } /* 5–8% 中 */
@@ -483,7 +483,7 @@ table.vbct-tbl td.c { text-align: center; }
   display: inline-block;
   padding: 2px 7px;
   border-radius:var(--r-2xs);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.3px;
   vertical-align: middle;
@@ -502,19 +502,19 @@ table.vbct-tbl td.c { text-align: center; }
 .div-tbl td {
   padding: 1px 3px 1px 0;
   font-family: 'Courier New', Courier, monospace;
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
   line-height: 1.45;
 }
-.d-date  { color: #94a3b8; padding-right: 4px; }
+.d-date  { color: #5f6c7e; padding-right: 4px; }
 .d-amt   { text-align: right; min-width: 52px; padding: 1px 4px; border-radius:var(--r-2xs); }
 .d-first { color: #1d4ed8; font-weight: 700; }
-.d-up    { background: #fef2f2; color: #dc2626; font-weight: 700; } /* 較前月增≥10% */
-.d-down  { background: #f0fdf4; color: #16a34a; font-weight: 700; } /* 較前月減≥10% */
-.trend   { font-size: 10px; margin-left: 2px; display: inline-block; vertical-align: top; margin-top: 1px; }
+.d-up    { background: #fef2f2; color: #b91c1c; font-weight: 700; } /* 較前月增≥10% */
+.d-down  { background: #f0fdf4; color: #15803d; font-weight: 700; } /* 較前月減≥10% */
+.trend   { font-size: 11.5px; margin-left: 2px; display: inline-block; vertical-align: top; margin-top: 1px; }
 .t-up    { color: #dc2626; }
 .t-down  { color: #16a34a; }
-.t-flat  { color: #94a3b8; }
+.t-flat  { color: #5f6c7e; }
 /* ── RWD：卡片模式（≤ 768px，手機 / iPad 直立）── */
 @media (max-width: 767px) {
   .vbct-mobile-sort { display: flex; }
@@ -552,7 +552,7 @@ table.vbct-tbl td.c { text-align: center; }
     content: attr(data-label);
     font-weight: 600;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
     flex-shrink: 0;
     text-align: left;
     margin-right: 10px;
@@ -569,10 +569,10 @@ table.vbct-tbl td.c { text-align: center; }
     text-align: left !important;
   }
   table.vbct-tbl td[data-label="基金名稱"]::before {
-    font-size: 9.5px;
+    font-size: 11.5px;
     text-transform: uppercase;
     letter-spacing: 0.6px;
-    color: #94a3b8;
+    color: #5f6c7e;
     margin-right: 0;
   }
   table.vbct-tbl td[data-label="基金名稱"] .fund-link {
@@ -606,7 +606,7 @@ table.vbct-tbl td.c { text-align: center; }
 }
 /* ── RWD：寬螢幕小字（769–1100px，iPad 橫向等）── */
 @media (min-width: 769px) and (max-width: 1100px) {
-  table.vbct-tbl { font-size: 11.5px; }
+  table.vbct-tbl { font-size: 12px; }
   table.vbct-tbl th, table.vbct-tbl td { padding: 7px 7px; }
 }
 /* ── Notices（免責聲明 + 重要事項合併）────────── */
@@ -622,7 +622,7 @@ table.vbct-tbl td.c { text-align: center; }
   line-height: 1.75;
 }
 .vbct-notices-title {
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 800;
   color: #92400e;
   text-transform: uppercase;
@@ -645,14 +645,14 @@ table.vbct-tbl td.c { text-align: center; }
 .vbct-notices-disclaimer strong { font-weight: 800; }
 .anm-note {
   margin-top: 5px;
-  font-size: 11px;
+  font-size: 12px;
   color: #78350f;
 }
 .anm-chip {
   display: inline-block;
   padding: 1px 7px;
   border-radius:var(--r-2xs);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 600;
   margin: 0 2px;
 }
@@ -662,7 +662,7 @@ table.vbct-tbl td.c { text-align: center; }
   border-top: 1px solid #fde68a;
 }
 .vbct-notices-legal-title {
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 800;
   color: #92400e;
   text-transform: uppercase;
@@ -680,7 +680,7 @@ table.vbct-tbl td.c { text-align: center; }
 .vbct-notices ol li {
   display: flex;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: #6b4209;
   line-height: 1.65;
 }
@@ -688,7 +688,7 @@ table.vbct-tbl td.c { text-align: center; }
   flex-shrink: 0;
   font-weight: 800;
   color: #92400e;
-  font-size: 10.5px;
+  font-size: 11.5px;
   background: #fef3c7;
   border-radius:var(--r-2xs);
   padding: 1px 5px;
@@ -707,18 +707,18 @@ table.vbct-tbl td.c { text-align: center; }
   gap: 6px;
 }
 .vbct-footer-left {
-  font-size: 11px;
-  color: #8fa0b4;
+  font-size: 12px;
+  color: #5f6c7e;
 }
 .vbct-footer-right {
-  font-size: 10.5px;
-  color: #aab8c8;
+  font-size: 12px;
+  color: #5f6c7e;
 }
 /* 舊版相容 */
 .vbct-notice {
   text-align: center;
-  font-size: 10.5px;
-  color: #94a3b8;
+  font-size: 11.5px;
+  color: #5f6c7e;
   margin-top: 14px;
   padding-bottom: 8px;
 }
@@ -746,7 +746,7 @@ table.vbct-tbl td.c { text-align: center; }
   .vbct-filter-item select { width: 100%; }
   .vbct-filter-item input#ffs { width: 100%; }
   .vbct-reset-btn { width: 100%; margin-top: 0; }
-  table.vbct-tbl th { padding: 9px 7px; font-size: 10px; }
+  table.vbct-tbl th { padding: 9px 7px; font-size: 11.5px; }
   table.vbct-tbl td { padding: 6px 7px; }
   .vbct-table-scroll { max-height: calc(100vh - 250px); }
 }
@@ -762,7 +762,7 @@ table.vbct-tbl td.c { text-align: center; }
   /* ── Header ── */
   .vbct-header-inner { padding: 8px 12px 7px; }
   .vbct-title { font-size: 14px; gap: 6px; }
-  .vbct-btn { padding: 6px 12px; font-size: 11px; min-height: 36px; }
+  .vbct-btn { padding: 6px 12px; font-size: 12px; min-height: 36px; }
   /* ── Filters ── */
   .vbct-filter-row {
     display: grid;
@@ -785,14 +785,14 @@ table.vbct-tbl td.c { text-align: center; }
   .pf-invest-row input,
   .bt-custom-range input[type="date"] { font-size: 16px !important; }
   /* ── Table ── */
-  table.vbct-tbl { font-size: 11px; }
-  table.vbct-tbl th { padding: 7px 5px; font-size: 9.5px; }
+  table.vbct-tbl { font-size: 12px; }
+  table.vbct-tbl th { padding: 7px 5px; font-size: 11.5px; }
   table.vbct-tbl td { padding: 5px 5px; }
-  .fund-link { max-width: 130px; font-size: 11px; }
+  .fund-link { max-width: 130px; font-size: 12px; }
   .vbct-table-scroll { max-height: calc(100svh - 230px - env(safe-area-inset-top, 0px)); }
-  .vbct-row-count { font-size: 10.5px; padding: 7px 12px; }
+  .vbct-row-count { font-size: 11.5px; padding: 7px 12px; }
   .vbct-footer { flex-direction: column; align-items: flex-start; gap: 3px; }
-  .vbct-footer-left, .vbct-footer-right { font-size: 10px; }
+  .vbct-footer-left, .vbct-footer-right { font-size: 12px; }
 }
 /* ≤480px：Header 按鈕只顯示圖示 */
 @media (max-width: 480px) {
@@ -806,7 +806,7 @@ table.vbct-tbl td.c { text-align: center; }
   color: var(--blue);
   padding: 4px 10px;
   border-radius:var(--r-xs);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   font-family: inherit;
   cursor: pointer;
@@ -876,9 +876,9 @@ table.vbct-tbl td.c { text-align: center; }
 .bt-close-btn:active { transform: scale(0.92); }
 .bt-modal-body { padding: 18px 20px 24px; }
 .bt-loading { text-align: center; padding: 40px 0; color: var(--muted); font-size: 13px; }
-.bt-meta { font-size: 11.5px; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
+.bt-meta { font-size: 12px; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
 .bt-cap-note {
-  font-size: 11px;
+  font-size: 12px;
   color: #92400e;
   background: #fffbeb;
   border: 1px solid #fde68a;
@@ -899,28 +899,28 @@ table.vbct-tbl td.c { text-align: center; }
   border-radius:var(--r-sm);
   padding: 9px 10px;
 }
-.bt-stat-label { font-size: 10px; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
+.bt-stat-label { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
 .bt-stat-val { font-size: 14px; font-weight: 800; color: var(--navy); font-family: 'Courier New',monospace; }
-.bt-stat-inline-note { font-size: 11px; font-weight: 500; color: var(--muted); font-family: -apple-system, sans-serif; margin-left: 6px; white-space: nowrap; vertical-align: middle; }
+.bt-stat-inline-note { font-size: 12px; font-weight: 500; color: var(--muted); font-family: -apple-system, sans-serif; margin-left: 6px; white-space: nowrap; vertical-align: middle; }
 .bt-section-title { font-size: 12.5px; font-weight: 800; color: var(--navy); margin: 16px 0 10px; display: flex; align-items: center; gap: 6px; }
 @keyframes bt-fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 #bt-main > *, #bt-winrate > * { animation: bt-fade-in 0.22s ease; }
 .wr-bars { display: flex; flex-direction: column; gap: 8px; }
-.wr-row { display: flex; align-items: center; gap: 10px; font-size: 11.5px; }
+.wr-row { display: flex; align-items: center; gap: 10px; font-size: 12px; }
 .wr-label { width: 44px; flex-shrink: 0; color: var(--muted); font-weight: 700; }
 .wr-track { flex: 1; height: 14px; background: #eef2f8; border-radius:var(--r-xs); overflow: hidden; }
 .wr-fill { height: 100%; border-radius:var(--r-xs); transition: width 0.3s; }
 .wr-pct { width: 48px; flex-shrink: 0; text-align: right; font-weight: 800; color: var(--text); font-family: 'Courier New',monospace; }
-.bt-wr-note { font-size: 10.5px; color: #b0b8c4; margin-top: 8px; }
+.bt-wr-note { font-size: 11.5px; color: #5f6c7e; margin-top: 8px; }
 /* 含息（再投入）模式切換 */
 .bt-mode-toggle { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; }
-.bt-asof-note { font-size: 11px; color: var(--muted); white-space: nowrap; margin-left: 2px; }
+.bt-asof-note { font-size: 12px; color: var(--muted); white-space: nowrap; margin-left: 2px; }
 .bt-export-row { display: flex; justify-content: flex-end; margin: -6px 0 14px; }
 .bt-export-btn {
   border: 1px solid var(--border);
   background: #fff;
   color: var(--navy);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   padding: 6px 10px;
   border-radius:var(--r-xs);
@@ -936,7 +936,7 @@ table.vbct-tbl td.c { text-align: center; }
   border: 1px solid var(--border);
   background: #f7fafd;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   padding: 7px 8px;
   border-radius:var(--r-xs);
@@ -956,7 +956,7 @@ table.vbct-tbl td.c { text-align: center; }
   border: 1px solid var(--border);
   background: #fff;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 5px 8px;
   border-radius:var(--r-xs);
@@ -970,14 +970,14 @@ table.vbct-tbl td.c { text-align: center; }
   align-items: center;
   gap: 8px;
   margin: -6px 0 14px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
 }
 .bt-custom-range input[type="date"] {
   border: 1px solid var(--border);
   border-radius:var(--r-xs);
   padding: 5px 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-family: inherit;
   color: var(--text);
   background: #fff;
@@ -989,7 +989,7 @@ table.vbct-tbl td.c { text-align: center; }
   box-shadow: 0 0 0 3px rgba(59,130,196,0.12);
 }
 .bt-div-note {
-  font-size: 11px;
+  font-size: 12px;
   color: #1d4ed8;
   background: #eff6ff;
   border: 1px solid #bfdbfe;
@@ -999,16 +999,16 @@ table.vbct-tbl td.c { text-align: center; }
   line-height: 1.6;
 }
 /* 歷史區間回顧：淨值 vs 加上配息後，單條雙色呈現 */
-.wr-legend { display: flex; gap: 16px; font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+.wr-legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
 .wr-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .wr-legend i { width: 10px; height: 10px; border-radius:var(--r-2xs); display: inline-block; }
-.wr-row-dual { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; font-size: 11.5px; }
+.wr-row-dual { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; font-size: 12px; }
 .wr-track-dual { position: relative; flex: 1; height: 12px; background: #eef2f8; border-radius:var(--r-xs); }
 .wr-seg-raw { position: absolute; left: 0; top: 0; height: 100%; background: #dc2626; border-radius:var(--r-xs) 0 0 var(--r-xs); }
 .wr-seg-raw.wr-seg-full { border-radius:var(--r-xs); }
 .wr-seg-add { position: absolute; top: 0; height: 100%; background: #2657a0; border-radius:0 var(--r-xs) var(--r-xs) 0; }
 .wr-seg-add.wr-seg-full { border-radius:var(--r-xs); }
-.wr-pct-dual { width: 108px; flex-shrink: 0; text-align: right; font-weight: 800; color: var(--text); font-family: 'Courier New',monospace; font-size: 11px; }
+.wr-pct-dual { width: 108px; flex-shrink: 0; text-align: right; font-weight: 800; color: var(--text); font-family: 'Courier New',monospace; font-size: 12px; }
 @media (max-width: 599px) {
   /* ── Stats grid ── */
   .bt-stats-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1081,8 +1081,8 @@ table.vbct-tbl td.c { text-align: center; }
   /* ── 權重輸入框加寬 ── */
   .pf-weight-input { width: 72px; }
   /* ── Win rate bars ── */
-  .wr-label { width: 36px; font-size: 10.5px; }
-  .wr-pct-dual { width: 88px; font-size: 10px; }
+  .wr-label { width: 36px; font-size: 11.5px; }
+  .wr-pct-dual { width: 88px; font-size: 11.5px; }
 }
 /* ═══════════════════════════════════════════════
    組合分析工具 — 新增樣式（搜尋／組合建立器）
@@ -1104,7 +1104,7 @@ table.vbct-tbl td.c { text-align: center; }
   gap: 7px;
   margin-bottom: 12px;
 }
-.pf-card-sub { font-size: 11.5px; color: var(--muted); margin: -6px 0 12px; }
+.pf-card-sub { font-size: 12px; color: var(--muted); margin: -6px 0 12px; }
 .pf-search-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
 .pf-search-row input[type="text"] {
   flex: 1 1 220px;
@@ -1168,7 +1168,7 @@ table.vbct-tbl td.c { text-align: center; }
   padding-bottom: 10px;
 }
 .pf-tab-count {
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 700;
   padding: 1px 7px;
   border-radius:var(--r-lg);
@@ -1181,7 +1181,7 @@ table.vbct-tbl td.c { text-align: center; }
 }
 /* ── 年化配息率呈現 ── */
 .pf-rate { color: #b45309; font-weight: 800; font-size: 13px; }
-.pf-rate-loading { font-size: 11px; color: var(--muted); }
+.pf-rate-loading { font-size: 12px; color: var(--muted); }
 /* ── 快速篩選器 ── */
 .pf-filters {
   display: flex;
@@ -1196,7 +1196,7 @@ table.vbct-tbl td.c { text-align: center; }
 }
 .pf-filter-item { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .pf-filter-item label {
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--muted);
   letter-spacing: 0.3px;
@@ -1234,11 +1234,11 @@ table.vbct-tbl td.c { text-align: center; }
   .pf-filter-item select { width: 100%; min-height: 40px; }
   .pf-filter-reset { flex: 1 1 100%; min-height: 40px; }
 }
-.src-badge { display: inline-block; padding: 1px 7px; border-radius:var(--r-2xs); font-size: 10.5px; font-weight: 700; color: #fff; white-space: nowrap; }
+.src-badge { display: inline-block; padding: 1px 7px; border-radius:var(--r-2xs); font-size: 11.5px; font-weight: 700; color: #fff; white-space: nowrap; }
 .src-VBCT { background: var(--blue); }
 .src-VCCT { background: #c2410c; }
 .src-UND  { background: #15803d; }
-.pf-results-note { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+.pf-results-note { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
 .pf-add-btn {
   background: var(--blue-pale);
   color: var(--blue);
@@ -1257,7 +1257,7 @@ table.vbct-tbl td.c { text-align: center; }
 .pf-add-btn:disabled { background: #f0f3f7; color: #b0b8c4; cursor: default; }
 .pf-remove-btn {
   background: #fef2f2;
-  color: #dc2626;
+  color: #b91c1c;
   border: none;
   border-radius:var(--r-xs);
   padding: 5px 10px;
@@ -1279,7 +1279,7 @@ table.vbct-tbl td.c { text-align: center; }
 }
 .pf-fund-row-main { flex: 1; min-width: 0; }
 .pf-fund-row-name { font-size: 13px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.pf-fund-row-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.pf-fund-row-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .pf-weight-wrap { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 .pf-weight-input {
   width: 64px;
@@ -1363,10 +1363,10 @@ table.vbct-tbl td.c { text-align: center; }
   align-items: center;
   gap: 5px;
 }
-.pf-weight-sum.ok { background: #f0fdf4; color: #16a34a; }
+.pf-weight-sum.ok { background: #f0fdf4; color: #15803d; }
 .pf-weight-sum.warn { background: #fffbeb; color: #b45309; }
 .pf-analysis-wrap { display: none; }
-.pf-breakdown-note { font-size: 11.5px; color: var(--muted); margin: 6px 0 10px; }
+.pf-breakdown-note { font-size: 12px; color: var(--muted); margin: 6px 0 10px; }
 @media (max-width: 720px) {
   .pf-fund-row { flex-wrap: wrap; }
   .pf-weight-wrap { margin-left: auto; }
@@ -1393,7 +1393,7 @@ table.vbct-tbl td.c { text-align: center; }
     gap: 6px; padding: 8px 10px; background: #f2f6fb;
     border-bottom: 1px solid var(--border);
     position: sticky; z-index: 15; box-shadow: 0 1px 0 rgba(0,0,0,.06);
-    font-size: 9.5px; font-weight: 700; color: #8a98a8; letter-spacing: .3px;
+    font-size: 11.5px; font-weight: 700; color: #5f6c7e; letter-spacing: .3px;
   }
   .mc-lhead i { font-style: normal; text-align: right; cursor: default;
     padding: 3px 0; border-radius:var(--r-2xs); user-select: none;
@@ -1418,13 +1418,13 @@ table.vbct-tbl td.c { text-align: center; }
   .mc-rate.mc-hi { color: #dc2626; }
   .mc-pos { color: #1d4ed8; }
   .mc-neg { color: #dc2626; }
-  .mc-na  { color: #c3ccd8; font-weight: 600; }
+  .mc-na  { color: #5f6c7e; font-weight: 600; }
   .mc-rr { justify-self: center; width: 36px; padding: 2px 0; text-align: center;
-    border-radius:var(--r-2xs) !important; font-size: 9.5px; font-weight: 800; letter-spacing: .2px; }
+    border-radius:var(--r-2xs) !important; font-size: 11.5px; font-weight: 800; letter-spacing: .2px; }
   .mc-rr1{background:#0596691a;color:#059669}.mc-rr2{background:#16a34a1a;color:#16a34a}
   .mc-rr3{background:#2563eb1a;color:#2563eb}.mc-rr4{background:#d977061a;color:#d97706}
   .mc-rr5{background:#dc26261a;color:#dc2626}
-  .mc-nm { font-size: 11px; color: var(--muted); margin-top: 1px !important;
+  .mc-nm { font-size: 12px; color: var(--muted); margin-top: 1px !important;
     line-height: 1.45; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mobile-card.mc-open .mc-nm { white-space: normal; overflow: visible; }
   .mc-extra { display: none !important; margin-top: 7px; padding: 7px 0 0 !important;
@@ -1432,23 +1432,23 @@ table.vbct-tbl td.c { text-align: center; }
   .mobile-card.mc-open .mc-extra { display: block !important; }
   .mc-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 7px 5px; }
   .mc-g { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-  .mc-g i { font-style: normal; font-size: 9px; color: #9aa7b5; font-weight: 700; white-space: nowrap; }
-  .mc-g b { font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+  .mc-g i { font-style: normal; font-size: 11.5px; color: #5f6c7e; font-weight: 700; white-space: nowrap; }
+  .mc-g b { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* 近6月配息原本繼承通用 td 的 min-height:34px，六列疊起來達 408px；改橫向後約 30px */
   .mc-div6m { margin-top: 8px; }
-  .mc-div6m-title { font-size: 9px; color: #9aa7b5; font-weight: 700; margin-bottom: 3px; }
+  .mc-div6m-title { font-size: 11.5px; color: #5f6c7e; font-weight: 700; margin-bottom: 3px; }
   .mc-div6m > div { display: block !important; width: 100% !important; }
   .mc-div6m .trend { display: none !important; }
   .mc-div6m .div-tbl { display: grid !important; grid-auto-flow: column !important;
-    grid-auto-columns: minmax(44px,1fr) !important; gap: 6px; width: 100% !important; font-size: 10.5px; }
+    grid-auto-columns: minmax(44px,1fr) !important; gap: 6px; width: 100% !important; font-size: 11.5px; }
   .mc-div6m .div-tbl tbody { display: contents !important; }
   .mc-div6m .div-tbl tr { display: flex !important; flex-direction: column;
     align-items: flex-end; min-height: 0 !important; }
   .mc-div6m .div-tbl td { display: block !important; padding: 0 !important; border: none !important;
     min-height: 0 !important; min-width: 0 !important; text-align: right !important;
     line-height: 1.35 !important; background: none !important; }
-  .mc-div6m .div-tbl .d-date { font-size: 9px; color: #9aa7b5; }
+  .mc-div6m .div-tbl .d-date { font-size: 11.5px; color: #5f6c7e; }
   .mc-analyze { margin-top: 9px; }
   .mc-analyze button, .mc-analyze a { width: 100%; min-height: 40px; display: inline-flex;
     align-items: center; justify-content: center; gap: 5px;
@@ -1490,7 +1490,7 @@ table.vbct-tbl td.c { text-align: center; }
                     gap: 4px !important; padding: 5px 9px !important; min-width: 0 !important;
                     border-radius:var(--r-xs) !important; }
       .vbct-stat-num { font-size: 14px !important; line-height: 1.2 !important; }
-      .vbct-stat-label { font-size: 10.5px !important; line-height: 1.2 !important; letter-spacing: 0 !important; }
+      .vbct-stat-label { font-size: 11.5px !important; line-height: 1.2 !important; letter-spacing: 0 !important; }
       /* 排序膠囊列（與另外三支工具一致） */
       .mob-ctrl-bar { display: flex; gap: 6px; padding: 8px 0 4px; align-items: center;
                       position: sticky; z-index: 40; background: var(--bg, #f3f6fb); }
@@ -1509,8 +1509,8 @@ table.vbct-tbl td.c { text-align: center; }
   .pf-prin{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 8px}
   .pf-prin > div{background:#f8fafc;border:1px solid #e2e8f0;border-radius:var(--r-sm);padding:10px 12px}
   .pf-prin b{display:block;font-size:17px;color:#0f2744;letter-spacing:-.2px}
-  .pf-prin span{display:block;font-size:11.5px;color:#64748b;margin-top:2px}
-  .pf-prin-note{font-size:12px;color:#64748b;line-height:1.7}
+  .pf-prin span{display:block;font-size:12px;color:#5b687a;margin-top:2px}
+  .pf-prin-note{font-size:12px;color:#5b687a;line-height:1.7}
   @media(max-width:560px){.pf-prin{grid-template-columns:1fr 1fr}}
 </style>
 <!-- 分享與圖示：原本完全沒有 og tags，FB／LINE 分享出去是一片空白；/favicon.ico 也是 404 -->
@@ -1528,6 +1528,7 @@ table.vbct-tbl td.c { text-align: center; }
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="853">
 <meta name="twitter:card" content="summary_large_image">
+<style id="fh-a11y">a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,[tabindex]:focus-visible,[role="button"]:focus-visible{outline:2px solid #2657a0!important;outline-offset:2px!important}input:focus-visible,textarea:focus-visible{outline:2px solid #2657a0!important;outline-offset:1px!important}h1.vcct-title,h1.vbct-title,h1.und-title{margin:0}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
 </head>
 <body>
 <!-- ═══════════════════════════════════════════════════════════
@@ -1539,11 +1540,11 @@ table.vbct-tbl td.c { text-align: center; }
 <header class="vbct-header">
   <div class="vbct-header-inner">
     <div class="vbct-title-block">
-      <div class="vbct-title">
+      <h1 class="vbct-title">
         <svg class="i i-lg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
         組合分析工具
         <span class="vbct-title-badge">非官方</span>
-      </div>
+      </h1>
       <div class="vbct-subtitle">自訂權重組合 VBCT／VCCT／UND 多檔標的，本金（淨值）與配息分開計算　｜　點基金名稱可開啟富邦官網頁面</div>
     </div>
     <button class="vbct-btn" onclick="loadFundUniverse(true)" aria-label="重新載入基金清單"><svg class="i" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg><span class="vbct-btn-text"> 重新載入基金清單</span></button>
@@ -2733,7 +2734,7 @@ function renderSearchResults() {
     return '<tr class="vr">'
       + '<td data-label="基金名稱" style="max-width:220px;word-break:break-word;line-height:1.4">' + nameCell + '</td>'
       + '<td data-label="來源"><span class="src-badge src-' + f.source + '">' + f.source + '</span></td>'
-      + '<td data-label="代碼" style="font-family:monospace;font-size:12px;color:#6b7a8d;white-space:nowrap">' + eh(f.code) + '</td>'
+      + '<td data-label="代碼" style="font-family:monospace;font-size:12px;color:#5f6c7e;white-space:nowrap">' + eh(f.code) + '</td>'
       + '<td data-label="幣別" style="font-size:12px;white-space:nowrap">' + eh(f.cur) + '</td>'
       + '<td data-label="配息頻率" class="c">' + freqBadge(f.freq) + '</td>'
       + '<td data-label="風險" class="c">' + rrBadge(f.rr) + '</td>'
@@ -2745,7 +2746,7 @@ function renderSearchResults() {
       + '<td data-label="一年報酬" class="r">' + retCell(f.ret1y) + '</td>'
       + '<td data-label="三年報酬" class="r">' + retCell(f.ret3y) + '</td>'
       + '<td data-label="操作" class="c">' + (added
-          ? '<span style="color:#16a34a;font-size:11.5px;font-weight:700">已加入</span>'
+          ? '<span style="color:#16a34a;font-size:12px;font-weight:700">已加入</span>'
           : '<button class="pf-add-btn" onclick="addFundToPortfolio(\'' + ea(f.key) + '\')">' + ICON.zap + ' 加入</button>')
       + '</td>'
       + '</tr>';
@@ -3156,7 +3157,7 @@ function renderPfWinRateHtml(s, idxR, period) {
             return '<div class="wr-row-dual">'
               + '<div class="wr-label">' + w.label + '</div>'
               + '<div class="wr-track-dual"><div class="wr-seg-raw' + rawFullCls + '" style="width:' + w.rawRate.toFixed(1) + '%"></div><div class="wr-seg-add' + addFullCls + '" style="left:' + w.rawRate.toFixed(1) + '%;width:' + addSeg.toFixed(1) + '%"></div></div>'
-              + '<div class="wr-pct-dual" style="white-space:nowrap;font-variant-numeric:tabular-nums">' + w.rawRate.toFixed(1) + '% → ' + w.addRate.toFixed(1) + '% <span style="color:#94a3b8">（' + Math.round(w.addRate * w.samples / 100) + '／' + w.samples + '）</span></div>'
+              + '<div class="wr-pct-dual" style="white-space:nowrap;font-variant-numeric:tabular-nums">' + w.rawRate.toFixed(1) + '% → ' + w.addRate.toFixed(1) + '% <span style="color:#5f6c7e">（' + Math.round(w.addRate * w.samples / 100) + '／' + w.samples + '）</span></div>'
               + '</div>';
           }).join('')
         + '<div class="bt-wr-note">區間以每個交易日為起點逐日取樣，彼此大量重疊——三年資料最多只有三段互不重疊的一年，所以比例接近滿分不代表穩定。樣本少於 10 個的持有期間已隱藏。這裡用「淨值變化＋配息金額」算，不含再投資複利，會略低於上方含息線。</div>';
@@ -3171,7 +3172,7 @@ function renderPfWinRateHtml(s, idxR, period) {
           return '<div class="wr-row">'
             + '<div class="wr-label">' + w.label + '</div>'
             + '<div class="wr-track"><div class="wr-fill" style="width:' + w.winRate.toFixed(1) + '%;background:' + barColor + '"></div></div>'
-            + '<div class="wr-pct" style="white-space:nowrap;font-variant-numeric:tabular-nums">' + w.winRate.toFixed(1) + '% <span style="color:#94a3b8">（' + Math.round(w.winRate * w.samples / 100) + '／' + w.samples + '）</span></div>'
+            + '<div class="wr-pct" style="white-space:nowrap;font-variant-numeric:tabular-nums">' + w.winRate.toFixed(1) + '% <span style="color:#5f6c7e">（' + Math.round(w.winRate * w.samples / 100) + '／' + w.samples + '）</span></div>'
             + '</div>';
         }).join('')
       + '</div><div class="bt-wr-note">區間以每個交易日為起點逐日取樣，彼此大量重疊，「共 N 個區間」是取樣數不是獨立樣本數——一段三年的資料最多只含三個互不重疊的一年期間，因此比例接近滿分時並不代表穩定度高，不宜單獨解讀。區間數少於 10 的持有期間已自動隱藏</div>';
@@ -3420,7 +3421,7 @@ function pfRenderTodayDiv() {
   var incomeHeader = hasAmt ? '<th class="r">預估月配息金額</th>' : '';
   var trs = rows.map(function(r) {
     var incomeCell = hasAmt ? '<td data-label="預估月配息金額" class="r">' + (r.hasDiv ? r.monthIncome.toFixed(2) + ' 萬元' : '無') + '</td>' : '';
-    var monthNote = r.latestMonth ? '<span style="font-size:10px;color:var(--muted)">（' + r.latestMonth + '）</span>' : '';
+    var monthNote = r.latestMonth ? '<span style="font-size:11.5px;color:var(--muted)">（' + r.latestMonth + '）</span>' : '';
     return '<tr class="vr">'
       + '<td data-label="基金名稱" style="max-width:200px;word-break:break-word;line-height:1.4"><span class="src-badge src-' + r.source + '">' + r.source + '</span> ' + eh(r.name) + '</td>'
       + '<td data-label="權重" class="r">' + r.wNormPct.toFixed(1) + '%</td>'
@@ -3555,7 +3556,7 @@ window.addEventListener('DOMContentLoaded', function() {
         (function(b){ clone.addEventListener('click', function(){ b.click(); }); })(origBtn);
         slot.appendChild(clone);
       } else if(T('act')){
-        slot.innerHTML = '<div style="text-align:center;color:#c3cdd9;font-size:12px">'+txt(T('act'))+'</div>';
+        slot.innerHTML = '<div style="text-align:center;color:#5f6c7e;font-size:12px">'+txt(T('act'))+'</div>';
       }
       mc.addEventListener('click', function(ev){
         if(ev.target.closest('a,button')) return;
@@ -3819,8 +3820,8 @@ window.addEventListener('DOMContentLoaded', function() {
     if (!sub) {
       sub = document.createElement('div');
       sub.className = 'fh-dd';
-      sub.style.cssText = 'margin-top:3px;font-size:10.5px;line-height:1.45;' +
-        'color:#64748b;white-space:nowrap';
+      sub.style.cssText = 'margin-top:3px;font-size:11.5px;line-height:1.45;' +
+        'color:#5b687a;white-space:nowrap';
       card.appendChild(sub);
     }
     var h = l1 + '<br>' + l2;
@@ -3865,7 +3866,7 @@ window.addEventListener('DOMContentLoaded', function() {
 (function () {
   var CACHE = null, KEY = null;
   var st0 = document.createElement('style');
-  st0.textContent = '.fh-ratio-note{font-size:10.5px;line-height:1.45;color:#64748b;margin-top:3px}';
+  st0.textContent = '.fh-ratio-note{font-size:11.5px;line-height:1.45;color:#5b687a;margin-top:3px}';
   document.head.appendChild(st0);
   function cardOf(label) {
     var cs = document.querySelectorAll('.bt-stat');

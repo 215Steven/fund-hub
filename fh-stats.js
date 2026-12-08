@@ -81,7 +81,7 @@
       if (!t || cs[i].querySelector('[data-fh-note]')) continue;
       var d = document.createElement('div');
       d.setAttribute('data-fh-note', '1');
-      d.style.cssText = 'margin-top:3px;font-size:10.5px;line-height:1.45;color:#64748b';
+      d.style.cssText = 'margin-top:3px;font-size:11.5px;line-height:1.45;color:#5b687a';
       d.textContent = t;
       cs[i].appendChild(d);
     }

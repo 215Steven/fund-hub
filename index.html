@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -14,7 +14,7 @@
     --sh-2:0 2px 6px rgba(20,45,80,.08),0 16px 36px rgba(20,45,80,.10);
     --navy:#0f2744; --blue:#1d4ed8; --blue-soft:#eef4ff;
     --bg:#f3f6fb; --surface:#fff; --border:#e2e8f0;
-    --text:#1f2a37; --muted:#64748b;
+    --text:#1f2a37; --muted:#5b687a;
     --radius:var(--r-md); --shadow:var(--sh-1);
   }
   *{box-sizing:border-box}
@@ -24,7 +24,7 @@
   .wrap{max-width:960px;margin:0 auto;padding:0 20px}
 
   header{background:linear-gradient(135deg,#0f2744,#1e3a5f);color:#fff;padding:54px 0 64px}
-  header .tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.8px;
+  header .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.8px;
     background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);
     padding:4px 10px;border-radius:var(--r-pill);margin-bottom:16px}
   header h1{margin:0 0 12px;font-size:clamp(26px,5vw,40px);line-height:1.25;letter-spacing:-.5px}
@@ -34,8 +34,8 @@
   .feats li{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:var(--r-md);padding:12px 13px}
   .feats svg{flex:0 0 auto;width:17px;height:17px;margin-top:2px;fill:none;stroke:#8fb6ea;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   .feats b{display:block;font-size:13.5px;font-weight:700;color:#fff;line-height:1.5}
-  .feats span{display:block;font-size:12px;color:#a6bcd6;line-height:1.5}
-  .feat-foot{margin:0;font-size:13px;color:#8ea5c0}
+  .feats span{display:block;font-size:12px;color:#c9d7e8;line-height:1.5}
+  .feat-foot{margin:0;font-size:13px;color:#c3d3e6}
   @media(max-width:620px){
     .feats{grid-template-columns:1fr;gap:8px;margin-bottom:14px}
     .feats li{padding:10px 12px}
@@ -53,7 +53,7 @@
   .gate .sub{margin:0 0 20px;font-size:14px;color:var(--muted)}
   .field{margin-bottom:14px}
   .field label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
-  .field label .opt{font-weight:500;color:#9aa7b5}
+  .field label .opt{font-weight:500;color:#5f6c7e}
   .field input[type=text],.field input[type=email]{width:100%;padding:11px 13px;font-size:15px;
     font-family:inherit;color:var(--text);background:#f8fafc;
     border:1.5px solid var(--border);border-radius:var(--r-sm);outline:none;transition:.15s}
@@ -66,10 +66,10 @@
   .btn:disabled{background:#9db4e8;cursor:default}
   .err{margin-top:12px;font-size:13px;color:#dc2626;display:none}
   #g-btn-box{display:flex;justify-content:center;margin:4px 0 2px;min-height:44px}
-  .or{display:flex;align-items:center;gap:12px;margin:18px 0 16px;color:#9aa7b5;font-size:12px}
+  .or{display:flex;align-items:center;gap:12px;margin:18px 0 16px;color:#5f6c7e;font-size:12px}
   .or::before,.or::after{content:'';flex:1;height:1px;background:var(--border)}
   .notice{margin-top:18px;padding-top:16px;border-top:1px dashed var(--border);
-    font-size:11.5px;line-height:1.75;color:#8a98a8}
+    font-size:12px;line-height:1.75;color:#5f6c7e}
   .notice b{color:var(--muted)}
 
   /* ── 四格 ── */
@@ -77,7 +77,7 @@
   .tile{display:block;padding:20px 20px 18px;text-decoration:none;color:inherit;transition:.15s}
   .tile:hover{transform:translateY(-2px);box-shadow:var(--sh-2)}
   .tile .code{font-size:17px;font-weight:800;color:var(--navy);letter-spacing:-.2px}
-  .tile .pill{float:right;font-size:10.5px;font-weight:700;color:var(--blue);
+  .tile .pill{float:right;font-size:11.5px;font-weight:700;color:var(--blue);
     background:var(--blue-soft);border-radius:var(--r-pill);padding:3px 9px}
   .tile .nm{margin:6px 0 10px;font-size:13px;color:var(--muted);line-height:1.6}
   .tile .go{font-size:12.5px;font-weight:700;color:var(--blue)}
@@ -90,8 +90,8 @@
     .tile .code{font-size:15px}
     .tile.pf .code{font-size:13.5px}
     .tile .nm{font-size:12px;margin:5px 0 8px;line-height:1.5}
-    .tile .pill{font-size:9.5px;padding:2px 7px}
-    .tile .go{font-size:11.5px}
+    .tile .pill{font-size:11.5px;padding:2px 7px}
+    .tile .go{font-size:12px}
   }
 
   .hello{display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -100,7 +100,7 @@
   .hello button{border:1px solid var(--border);background:#fff;color:var(--muted);
     font-size:12px;font-family:inherit;padding:6px 12px;border-radius:var(--r-sm);cursor:pointer}
 
-  .chip{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:var(--r-pill);white-space:nowrap}
+  .chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:var(--r-pill);white-space:nowrap}
   .chip.trial{background:#f1f5f9;color:#475569}
   .chip.stu{background:#ede9fe;color:#6d28d9}
   .chip.end{background:#fee2e2;color:#dc2626}
@@ -108,24 +108,24 @@
   .hello a.sup{font-size:12px;font-weight:700;text-decoration:none;color:#fff;background:var(--blue);
     border:1px solid var(--blue);padding:7px 13px;border-radius:var(--r-sm)}
   .hello a.sup.ghost{background:#fff;color:var(--muted);border-color:var(--border)}
-  .disc{margin-top:26px;padding:18px 20px;font-size:12px;line-height:1.85;color:#8a7a52;
+  .disc{margin-top:26px;padding:18px 20px;font-size:12px;line-height:1.85;color:#6b5d3a;
     background:#fffbeb;border:1px solid #fde68a;border-radius:var(--r-md)}
   .disc b{color:#92400e}
-  footer{padding:28px 0 40px;text-align:center;font-size:12px;color:#9aa7b5;line-height:2}
-  footer a{color:#64748b;margin:0 8px}
+  footer{padding:28px 0 40px;text-align:center;font-size:12px;color:#5f6c7e;line-height:2}
+  footer a{color:#5b687a;margin:0 8px}
   .hide{display:none !important}
     /* 價值階梯：講清楚免費到哪、開通多什麼 */
     .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 18px 0 22px; }
     .tier { display: flex; gap: 11px; padding: 14px 15px; background: #fff; border: 1px solid #e6ecf5;
       border-radius:var(--r-sm); }
-    .tier-tag { flex: 0 0 auto; align-self: flex-start; font-size: 11px; font-weight: 700; letter-spacing: .02em;
+    .tier-tag { flex: 0 0 auto; align-self: flex-start; font-size: 12px; font-weight: 700; letter-spacing: .02em;
       padding: 4px 9px; border-radius:var(--r-pill); white-space: nowrap; }
-    .tier-free { background: #e8f3ec; color: #1a7f43; }
+    .tier-free { background: #e8f3ec; color: #156a38; }
     .tier-mail { background: #e9eff8; color: #2657a0; }
     .tier-paid { background: #fdf0e3; color: #a35b12; }
     .tier-body { min-width: 0; }
     .tier-body strong { display: block; font-size: 14px; color: #0f172a; margin-bottom: 3px; }
-    .tier-body span { display: block; font-size: 12.5px; line-height: 1.65; color: #64748b; }
+    .tier-body span { display: block; font-size: 12.5px; line-height: 1.65; color: #5b687a; }
     @media (max-width: 560px) { .tiers { grid-template-columns: 1fr; } }
     /* 已開通的人：身分列排到最上面，價值階梯就不用再看一次 */
     main.wrap { display: flex; flex-direction: column; }
@@ -153,10 +153,10 @@
     .shot { border: 1px solid #e2e8f0; border-radius:var(--r-md); overflow: hidden; background: #fff; }
     .shot-bar { display: flex; align-items: center; gap: 5px; padding: 7px 10px; background: #f8fafc; border-bottom: 1px solid #eef2f7; }
     .shot-bar i { width: 7px; height: 7px; border-radius: 50%; background: #dbe3ec; display: block; }
-    .shot-bar span { margin-left: 6px; font-size: 10.5px; color: #94a3b8; letter-spacing: .2px; }
+    .shot-bar span { margin-left: 6px; font-size: 11.5px; color: #5f6c7e; letter-spacing: .2px; }
     .shot-in { padding: 10px 11px 12px; }
-    table.mini { width: 100%; border-collapse: collapse; font-size: 10.5px; }
-    table.mini th { background: #1e3a5f; color: #fff; font-weight: 600; font-size: 9.5px; padding: 5px 6px; text-align: right; white-space: nowrap; }
+    table.mini { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    table.mini th { background: #1e3a5f; color: #fff; font-weight: 600; font-size: 11.5px; padding: 5px 6px; text-align: right; white-space: nowrap; }
     table.mini th:first-child { text-align: left; border-radius:var(--r-2xs) 0 0 var(--r-2xs); }
     table.mini th:last-child { border-radius:0 var(--r-2xs) var(--r-2xs) 0; }
     table.mini td { padding: 6px; border-bottom: 1px solid #f1f5f9; text-align: right; white-space: nowrap; color: #334155; }
@@ -165,11 +165,11 @@
     .m-up { color: #c2410c; font-weight: 700; }
     .m-pos { color: #1d4ed8; }
     .m-neg { color: #dc2626; }
-    .m-rr { display: inline-block; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius:var(--r-2xs); background: #eef4ff; color: #2657a0; }
-    .m-legend { display: flex; gap: 12px; margin: 0 0 6px; font-size: 10px; color: #64748b; }
+    .m-rr { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 5px; border-radius:var(--r-2xs); background: #eef4ff; color: #2657a0; }
+    .m-legend { display: flex; gap: 12px; margin: 0 0 6px; font-size: 11.5px; color: #5b687a; }
     .m-legend b { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 4px; }
-    .m-note { margin: 8px 0 0; font-size: 10.5px; color: #94a3b8; line-height: 1.6; }
-    .shot-cap { margin: 10px 0 0; font-size: 11.5px; color: #94a3b8; }
+    .m-note { margin: 8px 0 0; font-size: 12px; color: #5f6c7e; line-height: 1.6; }
+    .shot-cap { margin: 10px 0 0; font-size: 12px; color: #5f6c7e; }
     @media (max-width: 680px) { .shots { grid-template-columns: 1fr; } }
     .tile.locked .go { color: #94a3b8; }
     .colgrid { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px 18px; margin: 12px 0 0; padding: 0; list-style: none; }
@@ -178,7 +178,7 @@
     .colgrid b { color: #0f2744; font-weight: 700; }
     .faq dt { font-size: 14px; font-weight: 700; color: #0f2744; margin: 16px 0 4px; }
     .faq dt:first-of-type { margin-top: 10px; }
-    .faq dd { margin: 0; font-size: 13.5px; color: #64748b; line-height: 1.75; }
+    .faq dd { margin: 0; font-size: 13.5px; color: #5b687a; line-height: 1.75; }
     @media (max-width: 560px) { .colgrid { grid-template-columns: 1fr; } }
     /* 體驗期快到了的警示狀態 */
     .chip.warn { background: #fdf0e3; color: #a35b12; border-color: #f0d8bb; }
@@ -186,7 +186,7 @@
     .fav { margin-bottom: 18px; }
     .fav-head { display: flex; align-items: baseline; gap: 9px; margin-bottom: 12px; }
     .fav-head h2 { margin: 0; font-size: 17px; }
-    .fav-count { font-size: 12.5px; color: #94a3b8; }
+    .fav-count { font-size: 12.5px; color: #5f6c7e; }
     /* 欄位多，窄螢幕讓它橫向捲動而不是把每列擠成四行 */
     .fav-wrap { position: relative; }
     /* 表格比容器寬，右邊漸層告訴使用者還有欄位，捲到底就消失 */
@@ -194,14 +194,14 @@
       width: 44px; pointer-events: none; opacity: 1; transition: opacity .2s;
       background: linear-gradient(to right, rgba(255,255,255,0), #fff 78%); }
     .fav-wrap.at-end::after { opacity: 0; }
-    .fav-hint { display: none; margin: 8px 0 0; font-size: 11.5px; color: #94a3b8; }
+    .fav-hint { display: none; margin: 8px 0 0; font-size: 12px; color: #5f6c7e; }
     .fav-hint.on { display: block; }
     .fav-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table.favt { width: 100%; min-width: 1020px; border-collapse: collapse; font-size: 12.5px; }
-    table.favt th { background: #1e3a5f; color: #fff; font-weight: 600; font-size: 11.5px;
+    table.favt th { background: #1e3a5f; color: #fff; font-weight: 600; font-size: 12px;
       padding: 8px 7px; text-align: right; white-space: nowrap; }
     table.favt th.l { text-align: left; }
-    table.favt th small { display: block; font-weight: 400; opacity: .72; font-size: 10px; }
+    table.favt th small { display: block; font-weight: 400; opacity: .72; font-size: 11.5px; }
     table.favt td { padding: 8px 7px; border-bottom: 1px solid #f1f5f9; text-align: right;
       white-space: nowrap; vertical-align: middle; }
     table.favt td.l { text-align: left; }
@@ -213,27 +213,27 @@
     .fav-nm a { color: inherit; text-decoration: none; border-bottom: 1px dotted #cbd5e1; }
     .fav-nm a:hover { border-bottom-color: #2657a0; }
     .fav-ins { display: inline-block; margin-right: 3px; padding: 1px 5px; border-radius:var(--r-2xs);
-      background: #eef2f8; color: #2657a0; font-size: 10px; font-weight: 700; text-decoration: none; }
+      background: #eef2f8; color: #2657a0; font-size: 11.5px; font-weight: 700; text-decoration: none; }
     .fav-ins:hover { background: #dbe4f0; }
     .fav-mono { font-family: "Courier New", Courier, monospace; }
-    .fav-code { color: #94a3b8; }
+    .fav-code { color: #5f6c7e; }
     .fav-rate { font-weight: 700; color: #a35b12; }
-    .fav-rate.hi::after { content: " ⚠"; font-size: 10px; }
+    .fav-rate.hi::after { content: " ⚠"; font-size: 11.5px; }
     .fav-dim { color: #cbd5e1; }
     .fav-up { color: #1d4ed8; }
     .fav-dn { color: #dc2626; }
-    .fav-badge { display: inline-block; padding: 2px 7px; border-radius:var(--r-2xs); font-size: 10.5px;
+    .fav-badge { display: inline-block; padding: 2px 7px; border-radius:var(--r-2xs); font-size: 11.5px;
       font-weight: 700; white-space: nowrap; }
     .fav-m { background: #2657a0; color: #fff; }
     .fav-q { background: #0f766e; color: #fff; }
-    .fav-o { background: #f1f5f9; color: #94a3b8; }
-    .fav-rr { display: inline-block; padding: 1px 6px; border-radius:var(--r-2xs); font-size: 10.5px;
-      font-weight: 700; border: 1px solid currentColor; color: #64748b; white-space: nowrap; }
+    .fav-o { background: #f1f5f9; color: #5f6c7e; }
+    .fav-rr { display: inline-block; padding: 1px 6px; border-radius:var(--r-2xs); font-size: 11.5px;
+      font-weight: 700; border: 1px solid currentColor; color: #5b687a; white-space: nowrap; }
     .fav-rr.rr1, .fav-rr.rr2 { color: #15803d; }
     .fav-rr.rr3 { color: #2657a0; }
     .fav-rr.rr4 { color: #b45309; }
     .fav-rr.rr5 { color: #dc2626; }
-    .fav-empty { font-size: 13px; color: #64748b; line-height: 1.7; }
+    .fav-empty { font-size: 13px; color: #5b687a; line-height: 1.7; }
   
   /* ── 設計系統補丁 ── */
   /* hero 改成左文右資訊的非對稱結構，不再留出半個空白深色帶。 */
@@ -246,7 +246,7 @@
     border:1px solid rgba(255,255,255,.16);border-radius:var(--r-md);overflow:hidden}
   .hero-facts div{background:rgba(255,255,255,.05);padding:13px 16px}
   .hero-facts b{display:block;font-size:13.5px;color:#fff;letter-spacing:-.1px}
-  .hero-facts span{display:block;font-size:12px;color:#a2b8d2;line-height:1.6;margin-top:3px}
+  .hero-facts span{display:block;font-size:12px;color:#dfe8f3;line-height:1.6;margin-top:3px}
   @media(max-width:860px){
     .hero{grid-template-columns:1fr;gap:20px}
     header{padding:40px 0 48px}
@@ -311,7 +311,7 @@
     .hero{gap:16px}
     .hero-facts div{padding:9px 12px}
     .hero-facts b{font-size:12.5px}
-    .hero-facts span{font-size:11.5px;line-height:1.5;margin-top:1px}
+    .hero-facts span{font-size:12px;line-height:1.5;margin-top:1px}
   }
 
 </style>
@@ -333,6 +333,7 @@
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="853">
 <meta name="twitter:card" content="summary_large_image">
+<style id="fh-a11y">a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,[tabindex]:focus-visible,[role="button"]:focus-visible{outline:2px solid #2657a0!important;outline-offset:2px!important}input:focus-visible,textarea:focus-visible{outline:2px solid #2657a0!important;outline-offset:1px!important}h1.vcct-title,h1.vbct-title,h1.und-title{margin:0}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
 </head>
 <body>
 
@@ -407,7 +408,7 @@
 
             <section class="card so" id="sec-nums">
         <h2 style="margin:0 0 4px;font-size:17px">每支標的你會看到這些數字</h2>
-        <p class="sub" style="margin:0;font-size:13.5px;color:#64748b">不是只有配息率。同一個畫面上比完，不用在官網從一頁翻到一頁。</p>
+        <p class="sub" style="margin:0;font-size:13.5px;color:#5b687a">不是只有配息率。同一個畫面上比完，不用在官網從一頁翻到一頁。</p>
         <ul class="colgrid">
           <li><b>年化配息率</b>：近 6 個月月配平均 × 12 ÷ 當日淨值</li>
           <li><b>含息報酬</b>：六個月、一年、三年三個區間</li>
@@ -656,7 +657,7 @@
         if (ds.length >= 2) {
           sym = a.amount > ds[1].amount ? ' <span style="color:#dc2626">▲</span>'
               : a.amount < ds[1].amount ? ' <span style="color:#16a34a">▼</span>'
-              : ' <span style="color:#94a3b8">-</span>';
+              : ' <span style="color:#5f6c7e">-</span>';
         }
         return '<span class="fav-mono"><span class="fav-code">' + favEsc(ym) + '</span> '
           + Number(a.amount).toFixed(4) + sym + '</span>';
@@ -944,7 +945,7 @@ table.favt td.fav-nm a{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orie
 </script>
 <style>
 /* ── 配息變動 ─────────────────────────────────────────── */
-.dv-sect .dv-note{font-size:12.5px;color:#64748b;line-height:1.6;margin:2px 0 12px}
+.dv-sect .dv-note{font-size:12.5px;color:#5b687a;line-height:1.6;margin:2px 0 12px}
 .dv-scroll{overflow-x:auto}
 table.dvt{width:100%;border-collapse:collapse;font-size:13px}
 table.dvt th{background:#1e3a66;color:#fff;font-weight:600;font-size:12px;
@@ -956,9 +957,9 @@ table.dvt .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
 .dv-nm a{color:inherit;text-decoration:none;border-bottom:1px dotted #cbd5e1}
 .dv-nm a:hover{border-bottom-color:#2657a0}
 .dv-ins{display:inline-block;margin-right:3px;padding:1px 5px;border:1px solid #c7d7ee;
-  border-radius:var(--r-2xs,4px);font-size:10.5px;color:#2657a0;text-decoration:none;white-space:nowrap}
+  border-radius:var(--r-2xs,4px);font-size:11.5px;color:#2657a0;text-decoration:none;white-space:nowrap}
 .dv-ins:hover{background:#eef4fd}
-.dv-mo{color:#64748b;font-size:11.5px;white-space:nowrap}
+.dv-mo{color:#5b687a;font-size:12px;white-space:nowrap}
 /* 自選那張表的代碼欄是 #94a3b8，對白底只有 2.6:1，看起來像停用的字。
    這裡改用 #475569（約 7.5:1），一樣是次要資訊但讀得到。 */
 .dv-code{color:#475569;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -966,7 +967,7 @@ table.dvt .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
 .dv-code a:hover{border-bottom-color:#2657a0}
 .dv-up{color:#c0392b;font-weight:700}
 .dv-dn{color:#1e8449;font-weight:700}
-.dv-empty{color:#64748b;font-size:13px;padding:6px 0}
+.dv-empty{color:#5b687a;font-size:13px;padding:6px 0}
 @media (max-width:620px){
   /* 手機以代號為主。七欄塞進 346px 的結果是：名稱被壓成 97px、直式堆疊成八九行，
      而最重要的「變動」被擠到畫面外 145px，要往右滑才看得到，一滑又看不到是誰。
@@ -1069,8 +1070,8 @@ table.dvt .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
         '<td class="r">' + fmt(o.v1) + '</td>' +
         '<td class="r">' + fmt(o.v0) + '</td>' +
         '<td class="r ' + cls + '">' + sign + o.pct.toFixed(1) + '%' +
-          (o.kind === 'trend' || o.kind === 'trend3' ? '<small class="dv-why" style="display:block;font-size:11px;font-weight:500;color:#7a869a;white-space:nowrap">' + (o.kind === 'trend3' ? '連續 3 期' : '連續 2 期') + '</small>' :
-           o.kind === 'fixed' ? '<small class="dv-why" style="display:block;font-size:11px;font-weight:500;color:#7a869a;white-space:nowrap">固定配息調整</small>' : '') + '</td>' +
+          (o.kind === 'trend' || o.kind === 'trend3' ? '<small class="dv-why" style="display:block;font-size:12px;font-weight:500;color:#5f6c7e;white-space:nowrap">' + (o.kind === 'trend3' ? '連續 3 期' : '連續 2 期') + '</small>' :
+           o.kind === 'fixed' ? '<small class="dv-why" style="display:block;font-size:12px;font-weight:500;color:#5f6c7e;white-space:nowrap">固定配息調整</small>' : '') + '</td>' +
       '</tr>';
     }
     h += '</tbody></table></div>';

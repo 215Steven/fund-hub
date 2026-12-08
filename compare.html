@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,7 +8,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
   :root{
-    --navy:#1a3a5c; --blue:#2657a0; --blue-soft:#eef4fd; --line:#e2e8f0; --muted:#64748b;
+    --navy:#1a3a5c; --blue:#2657a0; --blue-soft:#eef4fd; --line:#e2e8f0; --muted:#5b687a;
     --bg:#f3f6fb; --text:#1f2a37; --r:12px; --sh:0 1px 4px rgba(20,45,80,.06),0 6px 20px rgba(20,45,80,.05);
   }
   *{box-sizing:border-box}
@@ -47,7 +47,7 @@
   .chip .t b{font-size:13px;color:var(--navy);margin-right:6px}
   .chip .t span{font-size:13.5px}
   .chip .t em{display:block;font-style:normal;font-size:12px;color:var(--muted)}
-  .chip .x{flex:none;border:0;background:none;color:#94a3b8;font-size:20px;line-height:1;cursor:pointer;padding:4px 6px;border-radius:6px}
+  .chip .x{flex:none;border:0;background:none;color:#5f6c7e;font-size:20px;line-height:1;cursor:pointer;padding:4px 6px;border-radius:6px}
   .chip .x:hover{color:var(--text);background:#eef2f7}
 
   /* 控制列 */
@@ -84,11 +84,11 @@
   .tbl tbody tr:not(.sec):hover td{background:#fafcff}
   .tbl thead .bar{display:block;height:4px;border-radius:2px;margin:0 auto 8px;width:100%}
   .tbl thead .cd{display:block;font-size:13.5px}
-  .tbl thead .nm{display:block;font-size:11.5px;font-weight:400;color:var(--muted);line-height:1.4;
+  .tbl thead .nm{display:block;font-size:12px;font-weight:400;color:var(--muted);line-height:1.4;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .tbl .sec td{background:#f7f9fc;color:var(--navy);font-weight:600;font-size:12.5px;text-align:left;padding:6px 8px}
-  .tbl .small{display:block;font-size:11px;color:var(--muted)}
-  .pill{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:var(--blue-soft);color:var(--blue);margin:1px 0 1px 3px}
+  .tbl .small{display:block;font-size:12px;color:var(--muted)}
+  .pill{display:inline-block;font-size:12px;padding:1px 6px;border-radius:6px;background:var(--blue-soft);color:var(--blue);margin:1px 0 1px 3px}
   .disc{font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:4px}
   .empty{color:var(--muted);font-size:14px;text-align:center;padding:24px 8px}
 
@@ -103,13 +103,14 @@
   }
   /* 很窄的手機放 4 檔：再縮一點，免得最寬的那格（回撤日期、險種標籤）被切掉 */
   @media (max-width:380px){
-    .tbl{font-size:11.5px}
+    .tbl{font-size:12px}
     .tbl th,.tbl td{padding:6px 2px}
     .tbl th:first-child,.tbl td:first-child{width:72px}
-    .tbl .small{font-size:10px}
+    .tbl .small{font-size:11.5px}
     .pill{padding:1px 4px;margin-left:1px}
   }
 </style>
+<style id="fh-a11y">a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,[tabindex]:focus-visible,[role="button"]:focus-visible{outline:2px solid #2657a0!important;outline-offset:2px!important}input:focus-visible,textarea:focus-visible{outline:2px solid #2657a0!important;outline-offset:1px!important}h1.vcct-title,h1.vbct-title,h1.und-title{margin:0}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
 </head>
 <body>
 <div class="wrap">

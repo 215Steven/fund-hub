@@ -235,8 +235,8 @@ try {
     if (!sub) {
       sub = document.createElement('div');
       sub.className = 'fh-dd';
-      sub.style.cssText = 'margin-top:3px;font-size:10.5px;line-height:1.45;' +
-        'color:#64748b;white-space:nowrap';
+      sub.style.cssText = 'margin-top:3px;font-size:11.5px;line-height:1.45;' +
+        'color:#5b687a;white-space:nowrap';
       card.appendChild(sub);
     }
     var h = l1 + '<br>' + l2;
@@ -275,7 +275,7 @@ try {
     c.className = 'bt-stat'; c.setAttribute('data-fh', id);
     c.innerHTML = '<div class="bt-stat-label">' + label +
       '</div><div class="bt-stat-val"></div>' +
-      '<div style="margin-top:3px;font-size:10.5px;line-height:1.45;color:#64748b">' + note + '</div>';
+      '<div style="margin-top:3px;font-size:11.5px;line-height:1.45;color:#5b687a">' + note + '</div>';
     return c;
   }
   function apply() {
@@ -644,7 +644,7 @@ try {
         var note = document.createElement('div');
         note.className = 'fh-rest-note';
         note.textContent = '歷史月份：跟前一期比，增減 5% 以上標紅綠';
-        note.style.cssText = 'font-size:11px;line-height:1.5;color:#7a869a;margin-top:4px;white-space:normal';
+        note.style.cssText = 'font-size:12px;line-height:1.5;color:#5f6c7e;margin-top:4px;white-space:normal';
         rest.appendChild(note);
       }
       var v = code && flag[code];
@@ -695,7 +695,7 @@ try {
 
   var st = document.createElement('style');
   st.textContent =
-    '.fh-cmp{margin-left:6px;font:inherit;font-size:11px;line-height:1.4;padding:4px 9px;border-radius:6px;' +
+    '.fh-cmp{margin-left:6px;font:inherit;font-size:12px;line-height:1.4;padding:4px 9px;border-radius:6px;' +
     'border:1px solid #c3d8f5;background:#fff;color:#2657a0;cursor:pointer;white-space:nowrap;vertical-align:middle}' +
     '.fh-cmp.on{background:#2657a0;color:#fff;border-color:#2657a0}' +
     '.fh-cmp-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9998;display:none;align-items:center;gap:10px;' +
