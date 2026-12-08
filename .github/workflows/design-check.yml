@@ -1,0 +1,25 @@
+name: design-check
+
+# 每次改到網頁、樣式或前端程式就跑一次 impeccable 設計檢核（pbakaus/impeccable，Apache-2.0）。
+# 檢查對比、小字、常見 AI 樣板設計等 60 多條規則；不合格的地方會標在 commit 的檔案行上。
+# 已判斷為刻意設計、可以保留的規則寫在 .impeccable/config.json。
+# 這個檢核不擋 Vercel 部署，只負責提醒。
+
+on:
+  push:
+    paths: ['**.html', '**.css', 'fh-*.js', 'hub.js', '.impeccable/**', '.github/workflows/design-check.yml']
+  pull_request:
+    paths: ['**.html', '**.css', 'fh-*.js', 'hub.js', '.impeccable/**']
+  workflow_dispatch:
+
+jobs:
+  impeccable:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: impeccable detect
+        run: npx -y impeccable@4.13.2 detect --github *.html
