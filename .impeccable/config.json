@@ -1,0 +1,6 @@
+{
+  "detector": {
+    "ignoreRules": ["side-tab", "dark-glow", "ai-color-palette", "em-dash-overuse", "cramped-padding"],
+    "ignoreFiles": ["admin.html"]
+  }
+}
