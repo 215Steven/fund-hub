@@ -37,3 +37,4 @@ button[onclick="startLoad(true)"]{display:none!important}
 
 /* 展開後歷史月份的口徑說明（fh-common.js 的 fh-div-flag 加上的） */
 .fh-rest-note{font-size:12px;line-height:1.5;color:#5f6c7e;margin-top:4px}
+/* a11y 2026-12-08 */
