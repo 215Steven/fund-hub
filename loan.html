@@ -233,16 +233,16 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
       <form class="card" onsubmit="return false" aria-label="基本資料">
         <div class="grid">
           <div><label for="loan">貸款金額</label><div class="in"><input id="loan" inputmode="decimal" value="1,000"><span>萬</span></div></div>
-          <div><label for="inv">投入配息金額</label><div class="in"><input id="inv" inputmode="decimal" value="489"><span>萬</span></div></div>
+          <div><label for="inv">配息資金</label><div class="in"><input id="inv" inputmode="decimal" value="489"><span>萬</span></div></div>
           <div><label for="rate">貸款年利率</label><div class="in"><input id="rate" inputmode="decimal" value="2.9"><span>%</span></div>
             <div class="hint" id="rate-hint">以 3.40% 計算</div></div>
           <div><label for="term">貸款年期</label><div class="in"><input id="term" inputmode="numeric" value="20"><span>年</span></div>
             <div class="quick" aria-label="常用年期"><button type="button" data-set="term:7">7</button><button type="button" data-set="term:10">10</button><button type="button" data-set="term:20">20</button><button type="button" data-set="term:30">30</button></div></div>
           <div class="full"><div class="lev-h"><label for="yield">年化配息率</label><span class="yv"><input id="yield" inputmode="decimal" value="8" aria-label="年化配息率數值">%</span></div>
             <input type="range" class="sl" id="yield-r" min="0" max="15" step="0.1" value="8" aria-label="年化配息率拉桿（%）"></div>
-          <div class="full"><label class="buf rv-t"><input type="checkbox" id="resv-on" checked> 保留資金<small class="lb-s">救急＋手續費，先留著不投入</small></label>
+          <div class="full"><label class="buf rv-t"><input type="checkbox" id="resv-on" checked> 保留資金<small class="lb-s">救急＋手續費，另外準備</small></label>
             <div id="resv-box"><div class="in"><input id="resv" inputmode="decimal" value="" aria-label="保留資金金額（萬）"><span>萬</span></div>
-              <div class="quick" aria-label="依投入金額快速帶入"><button type="button" data-rp="10">10%</button><button type="button" data-rp="20" class="on">20%</button></div></div>
+              <div class="quick" aria-label="依配息資金快速帶入"><button type="button" data-rp="10">10%</button><button type="button" data-rp="20" class="on">20%</button></div></div>
             <div class="hint" id="resv-hint">—</div></div>
           <div class="full"><div class="hint" id="r-hint">—</div></div>
         </div>
@@ -257,7 +257,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
             <input type="range" class="sl" id="lev" min="0" max="50" step="5" value="0" aria-valuetext="不用">
             <div class="ticks" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50%</span></div></div>
           <div><label for="levRate">槓桿借款利率</label><div class="in"><input id="levRate" inputmode="decimal" value="4"><span>%</span></div></div>
-          <div class="full"><div class="hint" id="lev-hint">最多可借投入金額的 50%，借來的錢也拿去配息</div><div class="warn" id="lev-warn"></div></div>
+          <div class="full"><div class="hint" id="lev-hint">最多可借配息資金的 50%，借來的錢也拿去配息</div><div class="warn" id="lev-warn"></div></div>
         </div>
       </details>
       <input type="hidden" id="inv-r">
@@ -275,7 +275,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
         <span id="r-be" hidden></span>
         <button class="btn" type="button" id="open-detail">查看明細</button>
       </section>
-      <p class="fine">已含 0.5% 升息緩衝（可在進階設定關閉）。保留資金（救急＋手續費）預設為投入金額的 20%，可改填金額，先扣除後才拿去配息。配息與 ETF 市值會變動，未扣稅費，本試算非收益保證，不構成投資建議。</p>
+      <p class="fine">已含 0.5% 升息緩衝（可在進階設定關閉）。保留資金（救急＋手續費）預設為配息資金的 20%，可改填金額，另外準備、不從配息資金扣除。配息與 ETF 市值會變動，未扣稅費，本試算非收益保證，不構成投資建議。</p>
     </aside>
   </div>
 </div>
@@ -335,7 +335,7 @@ const num=id=>+String($(id).value).replace(/[^\d.]/g,'');
 const fmt=v=>Math.round(v).toLocaleString('zh-TW');
 const wan=v=>(Math.round(v/1e3)/10).toLocaleString('zh-TW')+' 萬';
 const amort=(P,m,n)=> n<=0?0:(m===0?P/n:P*m*Math.pow(1+m,n)/(Math.pow(1+m,n)-1));
-let S=null, CUT=20, RP=20;   // RP：保留資金依投入金額的 %（手動輸入金額後為 null）
+let S=null, CUT=20, RP=20;   // RP：保留資金依配息資金的 %（手動輸入金額後為 null）
 
 function run(){
   const rIn=num('rate'), BUF=$('buf').checked?0.5:0, r=rIn+BUF;
@@ -345,7 +345,7 @@ function run(){
   $('resv-box').hidden=!RON;
   if(RON && RP!=null) $('resv').value = inv>0 ? Math.round(inv*RP/100/1e3)/10 : 0;
   document.querySelectorAll('[data-rp]').forEach(b=>b.classList.toggle('on',RP!=null && +b.dataset.rp===RP));
-  const resAmt = RON ? Math.min(inv, (num('resv')||0)*1e4) : 0;
+  const resAmt = RON ? (num('resv')||0)*1e4 : 0;   // 保留資金另外準備，不從配息資金扣
   const res = inv>0 ? resAmt/inv*100 : 0;
   if(!(P>0 && n>0)){
     S=null;
@@ -363,27 +363,27 @@ function run(){
   const gPay=P*m;                      // 寬限期：只繳利息
   const pay=amort(P,m,n-G);            // 寬限期後：本利攤還
   const FEE=0, feeAmt=0;               // 手續費已併入保留資金
-  const invested=inv*(1-res/100), reserve=inv-invested;
+  const invested=inv, reserve=resAmt;
   let LEVp=+$('lev').value; const LR=num('levRate');
-  $('lev-o').textContent = LEVp ? LEVp+'%' : '不用'; $('lev').setAttribute('aria-valuetext', LEVp ? '投入金額的 '+LEVp+'%' : '不用');
-  $('lev-warn').textContent = LEVp>50 ? '槓桿最多為投入金額的 50%，已用 50% 計算' : '';
+  $('lev-o').textContent = LEVp ? LEVp+'%' : '不用'; $('lev').setAttribute('aria-valuetext', LEVp ? '配息資金的 '+LEVp+'%' : '不用');
+  $('lev-warn').textContent = LEVp>50 ? '槓桿最多為配息資金的 50%，已用 50% 計算' : '';
   LEVp=Math.min(50,LEVp);
   const levAmt=inv*LEVp/100, levCost=levAmt*LR/1200, totalInv=invested+levAmt;
   const gross=totalInv*y/1200, div=gross-levCost, self=pay-div, gSelf=gPay-div;
   if(levAmt>0){
     const sp=y-LR;
     $('lev-hint').innerHTML=`借入 ${wan(levAmt)}，每月利息 ${fmt(levCost)} 元；配息率 − 借款利率 = <b style="color:${sp>=0?'var(--div-deep)':'#b45309'}">${sp>=0?'+':''}${sp.toFixed(2)}%</b>${sp<0?'（負槓桿，越借越虧）':''}`;
-  } else $('lev-hint').textContent='最多可借投入金額的 50%，借來的錢也拿去配息';
+  } else $('lev-hint').textContent='最多可借配息資金的 50%，借來的錢也拿去配息';
   const pct=Math.min(100, pay>0?div/pay*100:0);
   S={P,r,rIn,BUF,years,n,m,G,gPay,pay,inv,invested,reserve,y,res,div,self,gSelf,FEE,feeAmt,LEVp,LR,levAmt,levCost,totalInv,gross};
 
-  $('r-hint').textContent = `實際拿去配息 ${wan(invested)}`;
-  $('resv-hint').textContent = reserve>0 ? `約投入金額的 ${Math.round(res*10)/10}%`+(gross>0?`・配息全停時約可撐 ${Math.floor(reserve/gross)} 個月`:'') : (RON ? '保留 0 元：配息一停就要全部自己付' : '未保留：配息一停就要全部自己付');
+  $('r-hint').textContent = reserve>0 ? `共需準備 ${wan(invested+reserve)}（配息資金 ${wan(invested)}＋保留資金 ${wan(reserve)}）` : `共需準備 ${wan(invested)}`;
+  $('resv-hint').textContent = reserve>0 ? `約配息資金的 ${Math.round(res*10)/10}%`+(gross>0?`・配息全停時約可撐 ${Math.floor(reserve/gross)} 個月`:'') : (RON ? '保留 0 元：配息一停就要全部自己付' : '未保留：配息一停就要全部自己付');
   $('r-pay').textContent=fmt(pay)+' 元';
   $('r-div').textContent=fmt(div)+' 元';
   $('r-pct').textContent=Math.round(pct)+'%';
   $('r-pct2').textContent=Math.max(0,100-Math.round(pct))+'%';
-  $('r-be').textContent = totalInv>0 ? ((pay+levCost)*1200/totalInv).toFixed(2)+'%' : '—（請填投入金額）';
+  $('r-be').textContent = totalInv>0 ? ((pay+levCost)*1200/totalInv).toFixed(2)+'%' : '—（請填配息資金）';
   $('b-div').style.width=pct+'%'; $('b-you').style.width=(100-pct)+'%';
   const big=$('r-big'), lab = G ? '寬限期後，' : '';
   if(self>0){ $('r-k').textContent=lab+'每月還要自己付'; big.textContent=fmt(self)+' 元'; big.classList.remove('plus');
@@ -524,8 +524,8 @@ function buildDetail(){
     ${gRow}
     <li><span>${G?'寬限期後每月貸款':'每月貸款（本利攤還）'}</span><b>${fmt(pay)} 元</b></li>
     ${G?'':`<li><span>　第一個月：利息 ／ 本金</span><b>${fmt(firstInt)} ／ ${fmt(pay-firstInt)}</b></li>`}
-    ${res>0?`<li><span>保留資金（約投入金額的 ${Math.round(res*10)/10}%，含救急與手續費）</span><b>${wan(reserve)}</b></li>`:''}
-    ${levAmt>0?`<li><span>槓桿借入（投入金額 × ${LEVp}%）</span><b>${wan(levAmt)}</b></li>`:''}
+    ${res>0?`<li><span>保留資金（約配息資金的 ${Math.round(res*10)/10}%，含救急與手續費）</span><b>${wan(reserve)}</b></li>`:''}
+    ${levAmt>0?`<li><span>槓桿借入（配息資金 × ${LEVp}%）</span><b>${wan(levAmt)}</b></li>`:''}
     <li><span>每月配息 = ${wan(totalInv)} × ${y}% ÷ 12</span><b class="g">− ${fmt(gross)} 元</b></li>
     ${levAmt>0?`<li><span>槓桿利息 = ${wan(levAmt)} × ${LR}% ÷ 12</span><b class="r">＋ ${fmt(levCost)} 元</b></li>`:''}
     <li><span>配息要全額付清貸款，配息率需要</span><b>${$('r-be').textContent}</b></li>
@@ -555,7 +555,7 @@ $('open-detail-2').addEventListener('click',openDetail);
 $('close').addEventListener('click',()=>$('detail').close());
 $('detail').addEventListener('click',e=>{ if(e.target===$('detail')) $('detail').close(); });
 
-/* 保留資金：手動輸入金額就不再跟著投入金額變動 */
+/* 保留資金：手動輸入金額就不再跟著配息資金變動 */
 $('resv').addEventListener('input',()=>{ RP=null; });
 $('resv-on').addEventListener('change',run);
 /* 欄位與拉桿雙向同步 */
@@ -593,9 +593,9 @@ function buildPrintArea(){
   const fmtD=new Intl.DateTimeFormat('zh-TW',{year:'numeric',month:'long',day:'numeric'}).format(d);
   const rows=[
     ['貸款金額', wan(s.P)], ['年利率', s.BUF?`${s.rIn}%（另加 0.5% 升息緩衝，以 ${s.r.toFixed(2)}% 計算）`:`${s.rIn}%`],
-    ['年期', s.years+' 年'+(s.G?`（寬限期 ${s.G} 個月）`:'')], ['投入配息金額', wan(s.inv)],
-    ['年化配息率', s.y+'%'], ['保留資金', wan(s.reserve)+'（約投入的 '+(Math.round(s.res*10)/10)+'%）'],
-    ...(s.levAmt>0?[['槓桿', `投入金額的 ${s.LEVp}%（借款利率 ${s.LR}%）`]]:[])
+    ['年期', s.years+' 年'+(s.G?`（寬限期 ${s.G} 個月）`:'')], ['配息資金', wan(s.inv)],
+    ['年化配息率', s.y+'%'], ['保留資金', wan(s.reserve)+'（約配息資金的 '+(Math.round(s.res*10)/10)+'%）'],
+    ...(s.levAmt>0?[['槓桿', `配息資金的 ${s.LEVp}%（借款利率 ${s.LR}%）`]]:[])
   ];
   const head=`<div class="pa-head"><div><div class="pa-brand">基金小工具・配息繳貸款試算</div><h1>試算明細</h1></div><div class="pa-date">${fmtD}</div></div>
     <div class="pa-big"><span>${$('r-k').textContent}</span><b>${$('r-big').textContent}</b></div>
