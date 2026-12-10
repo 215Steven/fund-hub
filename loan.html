@@ -47,10 +47,10 @@ label{display:block;font-weight:600;font-size:.9rem;color:var(--muted);margin-bo
 .in:focus-within{border-color:var(--div);background:#fff}
 .in input{flex:1;min-width:0;border:0;background:transparent;font:700 1.3rem var(--sans);color:var(--ink);padding:12px 0;outline:none}
 .in span{color:var(--muted);font-weight:600;margin-left:6px;white-space:nowrap}
+.rv-t{margin-top:0;margin-bottom:6px}
+.quick button.on{border-color:var(--div);color:var(--div-deep);background:#fff}
+#resv-box[hidden]{display:none}
 .lb-s{display:inline;margin-left:8px;color:var(--muted);font-weight:500;font-size:.8rem}
-.unit{display:flex;gap:2px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:2px;margin-left:6px;flex:none}
-.unit button{font:700 .9rem var(--sans);border:0;background:transparent;color:var(--muted);border-radius:8px;min-width:38px;min-height:34px;cursor:pointer}
-.unit button.on{background:var(--ink);color:#fff}
 .quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .quick button{font:600 .82rem var(--sans);border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:5px 10px;cursor:pointer;min-height:32px}
 .quick button:hover{border-color:var(--div);color:var(--div-deep)}
@@ -240,9 +240,9 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
             <div class="quick" aria-label="常用年期"><button type="button" data-set="term:7">7</button><button type="button" data-set="term:10">10</button><button type="button" data-set="term:20">20</button><button type="button" data-set="term:30">30</button></div></div>
           <div class="full"><div class="lev-h"><label for="yield">年化配息率</label><span class="yv"><input id="yield" inputmode="decimal" value="8" aria-label="年化配息率數值">%</span></div>
             <input type="range" class="sl" id="yield-r" min="0" max="15" step="0.1" value="8" aria-label="年化配息率拉桿（%）"></div>
-          <div class="full"><label for="resv">保留資金<small class="lb-s">救急＋手續費，先留著不投入</small></label><div class="in"><input id="resv" inputmode="decimal" value="10">
-              <div class="unit" role="group" aria-label="保留資金單位"><button type="button" data-u="%" class="on" aria-pressed="true">%</button><button type="button" data-u="萬" aria-pressed="false">萬</button></div></div>
-            <div class="quick" aria-label="常用保留比例"><button type="button" data-rp="0">不留</button><button type="button" data-rp="10">10%</button><button type="button" data-rp="15">15%</button><button type="button" data-rp="20">20%</button></div>
+          <div class="full"><label class="buf rv-t"><input type="checkbox" id="resv-on" checked> 保留資金<small class="lb-s">救急＋手續費，先留著不投入</small></label>
+            <div id="resv-box"><div class="in"><input id="resv" inputmode="decimal" value="" aria-label="保留資金金額（萬）"><span>萬</span></div>
+              <div class="quick" aria-label="依投入金額快速帶入"><button type="button" data-rp="10">10%</button><button type="button" data-rp="20" class="on">20%</button></div></div>
             <div class="hint" id="resv-hint">—</div></div>
           <div class="full"><div class="hint" id="r-hint">—</div></div>
         </div>
@@ -275,7 +275,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
         <span id="r-be" hidden></span>
         <button class="btn" type="button" id="open-detail">查看明細</button>
       </section>
-      <p class="fine">已含 0.5% 升息緩衝（可在進階設定關閉）。保留資金（救急＋手續費）可填 % 或萬元，先扣除後才拿去配息。配息與 ETF 市值會變動，未扣稅費，本試算非收益保證，不構成投資建議。</p>
+      <p class="fine">已含 0.5% 升息緩衝（可在進階設定關閉）。保留資金（救急＋手續費）預設為投入金額的 20%，可改填金額，先扣除後才拿去配息。配息與 ETF 市值會變動，未扣稅費，本試算非收益保證，不構成投資建議。</p>
     </aside>
   </div>
 </div>
@@ -335,14 +335,18 @@ const num=id=>+String($(id).value).replace(/[^\d.]/g,'');
 const fmt=v=>Math.round(v).toLocaleString('zh-TW');
 const wan=v=>(Math.round(v/1e3)/10).toLocaleString('zh-TW')+' 萬';
 const amort=(P,m,n)=> n<=0?0:(m===0?P/n:P*m*Math.pow(1+m,n)/(Math.pow(1+m,n)-1));
-let S=null, CUT=20, RU='%';
+let S=null, CUT=20, RP=20;   // RP：保留資金依投入金額的 %（手動輸入金額後為 null）
 
 function run(){
   const rIn=num('rate'), BUF=$('buf').checked?0.5:0, r=rIn+BUF;
   $('rate-hint').textContent = BUF ? `以 ${r.toFixed(2)}% 計算（${rIn}% ＋ 0.5%）` : `以 ${rIn}% 計算`;
   const P=num('loan')*1e4, years=num('term'), n=years*12;
-  const inv=num('inv')*1e4, y=num('yield'), resIn=num('resv')||0;
-  const res = RU==='萬' ? (inv>0?Math.min(100,resIn*1e4/inv*100):0) : Math.min(100,resIn);
+  const inv=num('inv')*1e4, y=num('yield'), RON=$('resv-on').checked;
+  $('resv-box').hidden=!RON;
+  if(RON && RP!=null) $('resv').value = inv>0 ? Math.round(inv*RP/100/1e3)/10 : 0;
+  document.querySelectorAll('[data-rp]').forEach(b=>b.classList.toggle('on',RP!=null && +b.dataset.rp===RP));
+  const resAmt = RON ? Math.min(inv, (num('resv')||0)*1e4) : 0;
+  const res = inv>0 ? resAmt/inv*100 : 0;
   if(!(P>0 && n>0)){
     S=null;
     ['r-big','r-pay','r-div','r-pct','r-pct2','d-v'].forEach(id=>$(id).textContent='—');
@@ -374,7 +378,7 @@ function run(){
   S={P,r,rIn,BUF,years,n,m,G,gPay,pay,inv,invested,reserve,y,res,div,self,gSelf,FEE,feeAmt,LEVp,LR,levAmt,levCost,totalInv,gross};
 
   $('r-hint').textContent = `實際拿去配息 ${wan(invested)}`;
-  $('resv-hint').textContent = reserve>0 ? (RU==='萬' ? `＝投入金額的 ${(Math.round(res*10)/10)}%` : `＝保留 ${wan(reserve)}`)+(gross>0?`・配息全停時約可撐 ${Math.floor(reserve/gross)} 個月`:'') : '不保留：配息一停就要全部自己付';
+  $('resv-hint').textContent = reserve>0 ? `約投入金額的 ${Math.round(res*10)/10}%`+(gross>0?`・配息全停時約可撐 ${Math.floor(reserve/gross)} 個月`:'') : (RON ? '保留 0 元：配息一停就要全部自己付' : '未保留：配息一停就要全部自己付');
   $('r-pay').textContent=fmt(pay)+' 元';
   $('r-div').textContent=fmt(div)+' 元';
   $('r-pct').textContent=Math.round(pct)+'%';
@@ -551,6 +555,9 @@ $('open-detail-2').addEventListener('click',openDetail);
 $('close').addEventListener('click',()=>$('detail').close());
 $('detail').addEventListener('click',e=>{ if(e.target===$('detail')) $('detail').close(); });
 
+/* 保留資金：手動輸入金額就不再跟著投入金額變動 */
+$('resv').addEventListener('input',()=>{ RP=null; });
+$('resv-on').addEventListener('change',run);
 /* 欄位與拉桿雙向同步 */
 const pairs={yield:'yield-r'};
 $('buf').addEventListener('change',run);
@@ -566,14 +573,8 @@ Object.entries(pairs).forEach(([f,r])=>$(r).addEventListener('input',()=>{
 document.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>{
   const [id,v]=b.dataset.set.split(':'); $(id).value=v; if(pairs[id]) $(pairs[id]).value=v; run();
 }));
-function setRU(u){
-  if(u===RU) return; const inv=num('inv')*1e4, v=num('resv')||0;
-  $('resv').value = u==='萬' ? Math.round(inv*v/100/1e3)/10 : (inv>0?Math.round(v*1e4/inv*100*10)/10:0);
-  RU=u; document.querySelectorAll('[data-u]').forEach(b=>{const on=b.dataset.u===u; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on);}); run();
-}
-document.querySelectorAll('[data-u]').forEach(b=>b.addEventListener('click',()=>setRU(b.dataset.u)));
 document.querySelectorAll('[data-rp]').forEach(b=>b.addEventListener('click',()=>{
-  const p=+b.dataset.rp; $('resv').value = RU==='萬' ? Math.round(num('inv')*p/100*10)/10 : p; run();
+  RP=+b.dataset.rp; run();
 }));
 document.querySelectorAll('[data-cut]').forEach(b=>b.addEventListener('click',()=>{
   CUT=+b.dataset.cut; document.querySelectorAll('[data-cut]').forEach(x=>x.classList.toggle('on',x===b)); run();
