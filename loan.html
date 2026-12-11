@@ -135,6 +135,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
 .lgc{display:flex;flex-wrap:wrap;gap:14px;font-size:.84rem;color:var(--muted);padding:6px 4px 0}
 .lgc span::before{content:'';display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px;background:var(--c)}
 .buf{display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;color:var(--ink);margin-top:10px;cursor:pointer}
+.buf-r{margin-top:8px;font-size:.84rem}
 .buf input{width:20px;height:20px;accent-color:var(--div)}
 .lev-h{display:flex;justify-content:space-between;align-items:baseline}
 .lev-h output{font-weight:800;font-size:1.2rem}
@@ -235,6 +236,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
           <div><label for="loan">貸款金額</label><div class="in"><input id="loan" inputmode="decimal" value="1,000"><span>萬</span></div></div>
           <div><label for="inv">投入資金</label><div class="in"><input id="inv" inputmode="decimal" value="700"><span>萬</span></div></div>
           <div><label for="rate">貸款年利率</label><div class="in"><input id="rate" inputmode="decimal" value="2.9"><span>%</span></div>
+            <label class="buf buf-r"><input type="checkbox" id="buf" checked> 利率 +0.5%，預留升息</label>
             <div class="hint" id="rate-hint">以 3.40% 計算</div></div>
           <div><label for="term">貸款年期</label><div class="in"><input id="term" inputmode="numeric" value="20"><span>年</span></div>
             <div class="quick" aria-label="常用年期"><button type="button" data-set="term:7">7</button><button type="button" data-set="term:10">10</button><button type="button" data-set="term:20">20</button><button type="button" data-set="term:30">30</button></div></div>
@@ -251,7 +253,6 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
       <details class="card adv">
         <summary><span>進階設定</span><small id="adv-sum">—</small></summary>
         <div class="grid adv-body">
-          <div class="full"><label class="buf"><input type="checkbox" id="buf" checked> 利率多算 0.5%，預留升息空間</label></div>
           <div><label for="grace">寬限期</label><div class="in"><input id="grace" inputmode="numeric" value="0"><span>個月</span></div><div class="warn" id="g-warn"></div></div>
           <div class="full"><div class="lev-h"><label for="lev">槓桿</label><output id="lev-o" for="lev">不用</output></div>
             <input type="range" class="sl" id="lev" min="0" max="50" step="5" value="0" aria-valuetext="不用">
@@ -275,7 +276,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
         <span id="r-be" hidden></span>
         <button class="btn" type="button" id="open-detail">查看明細</button>
       </section>
-      <p class="fine">已含 0.5% 升息緩衝（可在進階設定關閉）。保留資金（救急＋手續費）預設為投入資金的 20%，可改填金額，含在投入資金裡，先扣除後剩下的才拿去配息。配息與 ETF 市值會變動，未扣稅費，本試算非收益保證，不構成投資建議。</p>
+      <p class="fine">已含 0.5% 升息緩衝（可在利率下方取消勾選）。保留資金（救急＋手續費）預設為投入資金的 20%，可改填金額，含在投入資金裡，先扣除後剩下的才拿去配息。配息與 ETF 市值會變動，未扣稅費，本試算非收益保證，不構成投資建議。</p>
     </aside>
   </div>
 </div>
@@ -397,7 +398,7 @@ function run(){
       ? `每月自己付 <b>${fmt(sSelf)}</b> 元` + (more>0?`，多付 <span class="up">${fmt(more)}</span> 元`:'')
       : `仍付得完，每月多出 <b>${fmt(-sSelf)}</b> 元`)
     + (reserve>0 && gross>0 ? `<br><span class="st-t">配息全停時</span>保留資金 ${wan(reserve)} 約可撐 <span class="ok">${Math.floor(reserve/gross)} 個月</span>（未扣手續費）` : '');
-  $('adv-sum').textContent = [BUF?'升息緩衝 0.5%':'無升息緩衝', G?`寬限 ${G} 個月`:'無寬限期', LEVp?`槓桿 ${LEVp}%`:''].filter(Boolean).join('・');
+  $('adv-sum').textContent = [G?`寬限 ${G} 個月`:'無寬限期', LEVp?`槓桿 ${LEVp}%`:''].filter(Boolean).join('・');
   const gl=$('r-grace');
   if(G){
     gl.hidden=false;
