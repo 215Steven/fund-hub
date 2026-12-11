@@ -287,12 +287,6 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
       <ul class="calc-list" id="m-list"></ul>
       <div class="sec">全期合計</div>
       <ul class="calc-list" id="t-list"></ul>
-      <div class="sec">每年的貸款，誰付的？</div>
-      <figure class="chart">
-        <p class="ch-say" id="ca-say">—</p>
-        <svg id="chartA" viewBox="0 0 640 230" role="img" aria-label="每年貸款由配息與自己分擔的長條圖"></svg>
-        <figcaption class="lgc"><span class="sq" style="--c:#12a37a">配息付</span><span class="sq" style="--c:#ffc845">自己付</span><span class="hint2">點長條看當年數字</span></figcaption>
-      </figure>
       <div class="sec">還欠多少 vs 手上有多少</div>
       <figure class="chart">
         <p class="ch-say" id="cb-say">—</p>
@@ -453,31 +447,6 @@ function bindTip(svg,years,X,render){
 }
 
 /* A：每年貸款的分擔（堆疊長條） */
-function drawA(yrs,years){
-  const svg=$('chartA'); fitChart(svg); const {W,H,L,R,T,B}=CH;
-  const max=Math.max(...yrs.map(r=>Math.max(r.yp,r.yd)),1)*1.08;
-  const bw=(W-L-R)/years, X=v=>L+bw*v, Y=v=>T+(H-T-B)*(1-v/max);
-  const base=axes(max,years,X,Y);
-  const bars=yrs.map((r,i)=>{
-    const x=X(i)+bw*0.14, w=bw*0.72, dv=Math.min(r.yd,r.yp), you=Math.max(r.ys,0);
-    let s=`<rect x="${x}" y="${Y(dv)}" width="${w}" height="${Y(0)-Y(dv)}" rx="2" fill="#12a37a"/>`;
-    if(you>0) s+=`<rect x="${x}" y="${Y(r.yp)}" width="${w}" height="${Y(dv)-Y(r.yp)}" rx="2" fill="#ffc845"/>`;
-    if(r.yd>r.yp) s+=`<rect x="${x}" y="${Y(r.yd)}" width="${w}" height="${Y(r.yp)-Y(r.yd)}" rx="2" fill="none" stroke="#12a37a" stroke-dasharray="3,2"/>`;
-    return s;
-  }).join('');
-  const render=i=>{
-    let tip='';
-    if(i){ const r=yrs[i-1], x=X(i-0.5);
-      tip=`<rect x="${X(i-1)}" y="${T}" width="${bw}" height="${H-T-B}" fill="rgba(16,34,63,.06)"/>`+
-        tipBox(x,Y(Math.max(r.yp,r.yd)),[`第 ${r.yr} 年${r.grace==='all'?'（寬限期）':''}`,`貸款 ${fmt(r.yp/12)}／月`,`配息付 ${fmt(Math.min(r.yd,r.yp)/12)}`,r.ys>0?`自己付 ${fmt(r.ys/12)}`:`配息還多 ${fmt(-r.ys/12)}`]); }
-    svg.innerHTML=base+bars+tip;
-  };
-  render(null); bindTip(svg,years,X,render);
-  const covered=yrs.filter(r=>r.ys<=0).length;
-  $('ca-say').innerHTML = covered===years ? `每一年配息都付得完貸款。`
-    : S.G ? `寬限期內負擔很輕，<b>第 ${Math.floor(S.G/12)+1} 年起月繳變高</b>，自己要多付。`
-    : `每年貸款中，配息約付 <b>${Math.round(Math.min(1,S.div/S.pay)*100)}%</b>，其餘自己付。`;
-}
 
 /* B：剩下的貸款 vs 配息資產 */
 function drawB(pts,years){
@@ -544,7 +513,7 @@ function buildDetail(){
     <li class="tot"><span>${tSelf>0?'自己總共付':'配息付完還多出'}</span><b>${wan(Math.abs(tSelf))}</b></li>
     <li><span>貸款繳完時，投入資金${res>0?'＋保留資金':''}${levAmt>0?'＋槓桿部位':''}</span><b>約 ${wan(invested+reserve+levAmt)}（以市值不變估算）</b></li>
     ${levAmt>0?`<li><span>　其中槓桿借款仍要還</span><b class="r">${wan(levAmt)}</b></li>`:''}`;
-  drawA(yrs,years); drawB(pts,years);
+  drawB(pts,years);
 }
 
 function openDetail(){ if(!S){ $('loan').focus(); return; } $('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); }
