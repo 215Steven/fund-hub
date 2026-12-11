@@ -240,7 +240,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
             <div class="quick" aria-label="常用年期"><button type="button" data-set="term:7">7</button><button type="button" data-set="term:10">10</button><button type="button" data-set="term:20">20</button><button type="button" data-set="term:30">30</button></div></div>
           <div class="full"><div class="lev-h"><label for="yield">年化配息率</label><span class="yv"><input id="yield" inputmode="decimal" value="8" aria-label="年化配息率數值">%</span></div>
             <input type="range" class="sl" id="yield-r" min="0" max="15" step="0.1" value="8" aria-label="年化配息率拉桿（%）"></div>
-          <div class="full"><label class="buf rv-t"><input type="checkbox" id="resv-on" checked> 保留資金<small class="lb-s">救急＋手續費，另外準備</small></label>
+          <div class="full"><label class="buf rv-t"><input type="checkbox" id="resv-on" checked> 保留資金<small class="lb-s">救急＋手續費，含在投入資金裡</small></label>
             <div id="resv-box"><div class="in"><input id="resv" inputmode="decimal" value="" aria-label="保留資金金額（萬）"><span>萬</span></div>
               <div class="quick" aria-label="依投入資金快速帶入"><button type="button" data-rp="10">10%</button><button type="button" data-rp="20" class="on">20%</button></div></div>
             <div class="hint" id="resv-hint">—</div></div>
@@ -275,7 +275,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
         <span id="r-be" hidden></span>
         <button class="btn" type="button" id="open-detail">查看明細</button>
       </section>
-      <p class="fine">已含 0.5% 升息緩衝（可在進階設定關閉）。保留資金（救急＋手續費）預設為投入資金的 20%，可改填金額，另外準備、不從投入資金扣除。配息與 ETF 市值會變動，未扣稅費，本試算非收益保證，不構成投資建議。</p>
+      <p class="fine">已含 0.5% 升息緩衝（可在進階設定關閉）。保留資金（救急＋手續費）預設為投入資金的 20%，可改填金額，含在投入資金裡，先扣除後剩下的才拿去配息。配息與 ETF 市值會變動，未扣稅費，本試算非收益保證，不構成投資建議。</p>
     </aside>
   </div>
 </div>
@@ -345,7 +345,7 @@ function run(){
   $('resv-box').hidden=!RON;
   if(RON && RP!=null) $('resv').value = inv>0 ? Math.round(inv*RP/100/1e3)/10 : 0;
   document.querySelectorAll('[data-rp]').forEach(b=>b.classList.toggle('on',RP!=null && +b.dataset.rp===RP));
-  const resAmt = RON ? (num('resv')||0)*1e4 : 0;   // 保留資金另外準備，不從投入資金扣
+  const resAmt = RON ? Math.min(inv,(num('resv')||0)*1e4) : 0;   // 保留資金含在投入資金裡
   const res = inv>0 ? resAmt/inv*100 : 0;
   if(!(P>0 && n>0)){
     S=null;
@@ -363,7 +363,7 @@ function run(){
   const gPay=P*m;                      // 寬限期：只繳利息
   const pay=amort(P,m,n-G);            // 寬限期後：本利攤還
   const FEE=0, feeAmt=0;               // 手續費已併入保留資金
-  const invested=inv, reserve=resAmt;
+  const reserve=resAmt, invested=inv-reserve;
   let LEVp=+$('lev').value; const LR=num('levRate');
   $('lev-o').textContent = LEVp ? LEVp+'%' : '不用'; $('lev').setAttribute('aria-valuetext', LEVp ? '投入資金的 '+LEVp+'%' : '不用');
   $('lev-warn').textContent = LEVp>50 ? '槓桿最多為投入資金的 50%，已用 50% 計算' : '';
@@ -377,7 +377,7 @@ function run(){
   const pct=Math.min(100, pay>0?div/pay*100:0);
   S={P,r,rIn,BUF,years,n,m,G,gPay,pay,inv,invested,reserve,y,res,div,self,gSelf,FEE,feeAmt,LEVp,LR,levAmt,levCost,totalInv,gross};
 
-  $('r-hint').textContent = reserve>0 ? `共需準備 ${wan(invested+reserve)}（投入資金 ${wan(invested)}＋保留資金 ${wan(reserve)}）` : `共需準備 ${wan(invested)}`;
+  $('r-hint').textContent = reserve>0 ? `實際拿去配息 ${wan(invested)}（投入資金 ${wan(inv)} − 保留資金 ${wan(reserve)}）` : `實際拿去配息 ${wan(invested)}`;
   $('resv-hint').textContent = reserve>0 ? `約投入資金的 ${Math.round(res*10)/10}%`+(gross>0?`・配息全停時約可撐 ${Math.floor(reserve/gross)} 個月`:'') : (RON ? '保留 0 元：配息一停就要全部自己付' : '未保留：配息一停就要全部自己付');
   $('r-pay').textContent=fmt(pay)+' 元';
   $('r-div').textContent=fmt(div)+' 元';
