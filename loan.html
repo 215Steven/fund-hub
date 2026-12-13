@@ -299,12 +299,12 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
       <div class="sec">逐年明細</div>
       <div class="tbl" id="y-tbl">
         <table>
-          <thead><tr><th>年份</th><th>貸款（年）</th><th>其中利息</th><th>配息（年）</th><th>自己付（年）</th><th class="rvc">保留資金餘額</th><th>貸款餘額</th></tr></thead>
+          <thead><tr><th>年份</th><th>貸款（年）</th><th>其中利息</th><th>配息（年）</th><th>自己付（年）</th><th class="rvc">保留資金</th><th>貸款餘額</th></tr></thead>
           <tbody id="y-body"></tbody>
           <tfoot><tr id="y-foot"></tr></tfoot>
         </table>
       </div>
-      <p class="sh-note">利息與本金依本利攤還逐月計算。保留資金餘額假設每年自己付的部分先從保留資金支出。配息假設每年不變；實際會隨市場變動。</p>
+      <p class="sh-note">利息與本金依本利攤還逐月計算。保留資金是另外留著的錢，不拿去配息，也不用來付貸款。配息假設每年不變；實際會隨市場變動。</p>
     </div>
   </div>
 </section>
@@ -505,22 +505,19 @@ function buildDetail(){
   const hasRv=reserve>0;
   $('rv-sec').hidden=$('rv-list').hidden=!hasRv; $('y-tbl').classList.toggle('no-rv',!hasRv);
   if(hasRv){
-    const cutAmt=gross*CUT/100;
     $('rv-list').innerHTML=`
     <li><span>保留金額（投入資金的 ${Math.round(res*10)/10}%，救急＋手續費）</span><b>${wan(reserve)}</b></li>
     <li><span>實際拿去配息</span><b>${wan(invested)}</b></li>
-    ${gross>0?`<li><span>配息全停時（每月少 ${fmt(gross)} 元），可撐</span><b>${mo(reserve/gross)}</b></li>`:''}
-    ${cutAmt>0?`<li><span>配息少 ${CUT/10} 成時（每月少 ${fmt(cutAmt)} 元），可撐</span><b>${mo(reserve/cutAmt)}</b></li>`:''}
-    <li class="tot"><span>${self>0?`拿來補每月自己付的 ${fmt(self)} 元，可撐`:'每月自己付'}</span><b>${self>0?mo(reserve/self):'配息已足夠，不用動到'}</b></li>`;
+    <li class="tot"><span>這筆錢一直在你手上，不拿去配息、也不用來付貸款</span><b>${wan(reserve)}</b></li>`;
   }
 
   const {yrs,pts}=schedule();
-  let tPay=0,tInt=0,tDiv=0,rvBal=reserve;
+  let tPay=0,tInt=0,tDiv=0;
   $('y-body').innerHTML=yrs.map(r=>{ tPay+=r.yp; tInt+=r.yi; tDiv+=r.yd;
     const tag=r.grace==='all'?'（寬限）':r.grace==='part'?'（部分寬限）':'';
-    return `<tr><td>第 ${r.yr} 年${tag}</td><td>${fmt(r.yp)}</td><td>${fmt(r.yi)}</td><td class="g">${fmt(r.yd)}</td><td class="${r.ys>0?'':'g'}">${r.ys>0?fmt(r.ys):'+'+fmt(-r.ys)}</td><td class="rvc${rvBal-Math.max(0,r.ys)<=0?' r':''}">${(rvBal=Math.max(0,rvBal-Math.max(0,r.ys)))>0?wan(rvBal):'用完'}</td><td>${r.bal<1?'已還清':wan(r.bal)}</td></tr>`; }).join('');
+    return `<tr><td>第 ${r.yr} 年${tag}</td><td>${fmt(r.yp)}</td><td>${fmt(r.yi)}</td><td class="g">${fmt(r.yd)}</td><td class="${r.ys>0?'':'g'}">${r.ys>0?fmt(r.ys):'+'+fmt(-r.ys)}</td><td class="rvc">${wan(reserve)}</td><td>${r.bal<1?'已還清':wan(r.bal)}</td></tr>`; }).join('');
   const tSelf=tPay-tDiv;
-  $('y-foot').innerHTML=`<td>合計</td><td>${fmt(tPay)}</td><td>${fmt(tInt)}</td><td class="g">${fmt(tDiv)}</td><td>${tSelf>0?fmt(tSelf):'+'+fmt(-tSelf)}</td><td class="rvc">${rvBal>0?wan(rvBal):'用完'}</td><td>—</td>`;
+  $('y-foot').innerHTML=`<td>合計</td><td>${fmt(tPay)}</td><td>${fmt(tInt)}</td><td class="g">${fmt(tDiv)}</td><td>${tSelf>0?fmt(tSelf):'+'+fmt(-tSelf)}</td><td class="rvc">${wan(reserve)}</td><td>—</td>`;
   $('t-list').innerHTML=`
     <li><span>${years} 年貸款總共繳</span><b>${wan(tPay)}</b></li>
     <li><span>　其中利息</span><b class="r">${wan(tInt)}</b></li>
