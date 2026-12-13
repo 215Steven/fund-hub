@@ -526,7 +526,7 @@ function buildDetail(){
     <li><span>　其中利息</span><b class="r">${wan(tInt)}</b></li>
     <li><span>${years} 年配息合計${levAmt>0?'（已扣槓桿利息）':''}</span><b class="g">${wan(tDiv)}</b></li>
     <li class="tot"><span>${tSelf>0?'自己總共付':'配息付完還多出'}</span><b>${wan(Math.abs(tSelf))}</b></li>
-    <li><span>貸款繳完時，投入資金${res>0?'＋保留資金':''}${levAmt>0?'＋槓桿部位':''}</span><b>約 ${wan(invested+reserve+levAmt)}（以市值不變估算）</b></li>
+    <li><span>貸款繳完時，投入資金${res>0?'（含保留資金）':''}${levAmt>0?'＋槓桿部位':''}</span><b>約 ${wan(invested+reserve+levAmt)}（以市值不變估算）</b></li>
     ${levAmt>0?`<li><span>　其中槓桿借款仍要還</span><b class="r">${wan(levAmt)}</b></li>`:''}`;
   drawB(pts,years);
 }
