@@ -112,6 +112,9 @@ th:first-child,td:first-child{text-align:left}
 tbody tr:last-child td{border-bottom:0}
 tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
 .tbl.no-rv .rvc{display:none}
+.n-w{display:none}
+.calc-list li{flex-wrap:wrap}
+.calc-list li b{margin-left:auto;text-align:right}
 .g{color:var(--div-deep);font-weight:700}
 .r{color:#b45309;font-weight:700}
 .sh-note{font-size:.8rem;color:var(--soft);margin-top:12px;line-height:1.7}
@@ -181,7 +184,8 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
   .tbl th:first-child,.tbl td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 var(--line)}
   .tbl thead th:first-child,.tbl tfoot td:first-child{background:var(--bg)}
   .tbl th:nth-child(3),.tbl td:nth-child(3),.tbl .rvc{display:none}
-  .tbl table{font-size:.82rem}
+  .tbl table{font-size:.84rem}
+  .n-f{display:none}.n-w{display:inline}
   th,td{padding:9px 7px}
   .sh-top{padding:14px 16px}.sh-body{padding:14px 16px 28px}
 }
@@ -513,11 +517,12 @@ function buildDetail(){
 
   const {yrs,pts}=schedule();
   let tPay=0,tInt=0,tDiv=0;
+  const nf=v=>`<span class="n-f">${fmt(v)}</span><span class="n-w">${wan(v)}</span>`;   // 手機改用「萬」
   $('y-body').innerHTML=yrs.map(r=>{ tPay+=r.yp; tInt+=r.yi; tDiv+=r.yd;
     const tag=r.grace==='all'?'（寬限）':r.grace==='part'?'（部分寬限）':'';
-    return `<tr><td>第 ${r.yr} 年${tag}</td><td>${fmt(r.yp)}</td><td>${fmt(r.yi)}</td><td class="g">${fmt(r.yd)}</td><td class="${r.ys>0?'':'g'}">${r.ys>0?fmt(r.ys):'+'+fmt(-r.ys)}</td><td class="rvc">${wan(reserve)}</td><td>${r.bal<1?'已還清':wan(r.bal)}</td></tr>`; }).join('');
+    return `<tr><td>第 ${r.yr} 年${tag}</td><td>${nf(r.yp)}</td><td>${nf(r.yi)}</td><td class="g">${nf(r.yd)}</td><td class="${r.ys>0?'':'g'}">${r.ys>0?nf(r.ys):'+'+nf(-r.ys)}</td><td class="rvc">${wan(reserve)}</td><td>${r.bal<1?'已還清':wan(r.bal)}</td></tr>`; }).join('');
   const tSelf=tPay-tDiv;
-  $('y-foot').innerHTML=`<td>合計</td><td>${fmt(tPay)}</td><td>${fmt(tInt)}</td><td class="g">${fmt(tDiv)}</td><td>${tSelf>0?fmt(tSelf):'+'+fmt(-tSelf)}</td><td class="rvc">${wan(reserve)}</td><td>—</td>`;
+  $('y-foot').innerHTML=`<td>合計</td><td>${nf(tPay)}</td><td>${nf(tInt)}</td><td class="g">${nf(tDiv)}</td><td>${tSelf>0?nf(tSelf):'+'+nf(-tSelf)}</td><td class="rvc">${wan(reserve)}</td><td>—</td>`;
   $('t-list').innerHTML=`
     <li><span>${years} 年貸款總共繳</span><b>${wan(tPay)}</b></li>
     <li><span>　其中利息</span><b class="r">${wan(tInt)}</b></li>
