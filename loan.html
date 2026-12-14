@@ -180,8 +180,9 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
 @media(max-width:640px){
   .tbl th:first-child,.tbl td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 var(--line)}
   .tbl thead th:first-child,.tbl tfoot td:first-child{background:var(--bg)}
-  .tbl th:nth-child(3),.tbl td:nth-child(3){display:none}
-  th,td{padding:9px 10px}
+  .tbl th:nth-child(3),.tbl td:nth-child(3),.tbl .rvc{display:none}
+  .tbl table{font-size:.82rem}
+  th,td{padding:9px 7px}
   .sh-top{padding:14px 16px}.sh-body{padding:14px 16px 28px}
 }
 @media(orientation:landscape) and (max-height:500px){
@@ -273,7 +274,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
         <span id="r-be" hidden></span>
         <button class="btn" type="button" id="open-detail">看下方明細 ↓</button>
       </section>
-      <p class="fine">已含 0.5% 升息緩衝（可在利率下方取消勾選）。保留資金（救急＋手續費）預設為投入資金的 20%，可改填金額，含在投入資金裡，先扣除後剩下的才拿去配息。配息與 ETF 市值會變動，未扣稅費，本試算非收益保證，不構成投資建議。</p>
+      <p class="fine">保留資金含在投入資金裡，不拿去配息。配息與市值會變動、未扣稅費，本試算非收益保證，不構成投資建議。</p>
     </aside>
   </div>
 <section id="detail" class="detail-sec" aria-labelledby="dt">
@@ -293,8 +294,8 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
       <div class="sec">還欠多少 vs 手上有多少</div>
       <figure class="chart">
         <p class="ch-say" id="cb-say">—</p>
-        <svg id="chartB" viewBox="0 0 640 230" role="img" aria-label="貸款餘額與配息資產走勢"></svg>
-        <figcaption class="lgc"><span class="ar" style="--c:#10223f">剩下的貸款</span><span style="--c:#12a37a">你的配息資產</span><span class="hint2">點圖看當年數字</span></figcaption>
+        <svg id="chartB" viewBox="0 0 640 230" role="img" aria-label="貸款餘額與投入資金走勢"></svg>
+        <figcaption class="lgc"><span class="ar" style="--c:#10223f">剩下的貸款</span><span style="--c:#12a37a">你的投入資金</span><span class="hint2">點圖看當年數字</span></figcaption>
       </figure>
       <div class="sec">逐年明細</div>
       <div class="tbl" id="y-tbl">
@@ -356,7 +357,6 @@ function run(){
   const m=r/1200;
   const gPay=P*m;                      // 寬限期：只繳利息
   const pay=amort(P,m,n-G);            // 寬限期後：本利攤還
-  const FEE=0, feeAmt=0;               // 手續費已併入保留資金
   const reserve=resAmt, invested=inv-reserve;
   let LEVp=+$('lev').value; const LR=num('levRate');
   $('lev-o').textContent = LEVp ? LEVp+'%' : '不用'; $('lev').setAttribute('aria-valuetext', LEVp ? '投入資金的 '+LEVp+'%' : '不用');
@@ -369,10 +369,11 @@ function run(){
     $('lev-hint').innerHTML=`借入 ${wan(levAmt)}，每月利息 ${fmt(levCost)} 元；配息率 − 借款利率 = <b style="color:${sp>=0?'var(--div-deep)':'#b45309'}">${sp>=0?'+':''}${sp.toFixed(2)}%</b>${sp<0?'（負槓桿，越借越虧）':''}`;
   } else $('lev-hint').textContent='最多可借投入資金的 50%，借來的錢也拿去配息';
   const pct=Math.min(100, pay>0?div/pay*100:0);
-  S={P,r,rIn,BUF,years,n,m,G,gPay,pay,inv,invested,reserve,y,res,div,self,gSelf,FEE,feeAmt,LEVp,LR,levAmt,levCost,totalInv,gross};
+  S={P,r,rIn,BUF,years,n,m,G,gPay,pay,inv,invested,reserve,y,res,div,self,gSelf,LEVp,LR,levAmt,levCost,totalInv,gross};
 
   $('r-hint').textContent = reserve>0 ? `實際拿去配息 ${wan(invested)}（投入資金 ${wan(inv)} − 保留資金 ${wan(reserve)}）` : `實際拿去配息 ${wan(invested)}`;
-  $('resv-hint').textContent = reserve>0 ? `約投入資金的 ${Math.round(res*10)/10}%`+(gross>0?`・配息全停時約可撐 ${Math.floor(reserve/gross)} 個月`:'') : (RON ? '保留 0 元：配息一停就要全部自己付' : '未保留：配息一停就要全部自己付');
+  $('resv-hint').hidden = reserve>0;
+  $('resv-hint').textContent = '未保留：投入資金全部拿去配息';
   $('r-pay').textContent=fmt(pay)+' 元';
   $('r-div').textContent=fmt(div)+' 元';
   $('r-pct').textContent=Math.round(pct)+'%';
@@ -390,7 +391,7 @@ function run(){
   $('st-b').innerHTML = `<span class="st-t">配息少 2 成時</span>` + (sSelf>0
       ? `每月自己付 <b>${fmt(sSelf)}</b> 元` + (more>0?`，多付 <span class="up">${fmt(more)}</span> 元`:'')
       : `仍付得完，每月多出 <b>${fmt(-sSelf)}</b> 元`)
-    + (reserve>0 && gross>0 ? `<br><span class="st-t">配息全停時</span>保留資金 ${wan(reserve)} 約可撐 <span class="ok">${Math.floor(reserve/gross)} 個月</span>（未扣手續費）` : '');
+    ;
   $('adv-sum').textContent = [G?`寬限 ${G} 個月`:'無寬限期', LEVp?`槓桿 ${LEVp}%`:''].filter(Boolean).join('・');
   const gl=$('r-grace');
   if(G){
@@ -451,7 +452,7 @@ function bindTip(svg,years,X,render){
 
 /* A：每年貸款的分擔（堆疊長條） */
 
-/* B：剩下的貸款 vs 配息資產 */
+/* B：剩下的貸款 vs 投入資金 */
 function drawB(pts,years){
   const svg=$('chartB'); fitChart(svg); const {W,H,L,R,T,B}=CH;
   const asset=S.invested+S.reserve;
@@ -473,20 +474,20 @@ function drawB(pts,years){
     let tip='';
     if(i){ const p=pts[i]; tip=`<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${Y(0)}" stroke="#10223f" stroke-opacity=".25"/>`+
       `<circle cx="${X(i)}" cy="${Y(p.bal)}" r="5" fill="#10223f"/>`+
-      tipBox(X(i),Math.min(Y(p.bal),Y(asset)),[`第 ${i} 年底`,`剩下貸款 ${wan(p.bal)}`,`配息資產 ${wan(asset)}`]); }
+      tipBox(X(i),Math.min(Y(p.bal),Y(asset)),[`第 ${i} 年底`,`剩下貸款 ${wan(p.bal)}`,`投入資金 ${wan(asset)}`]); }
     svg.innerHTML=base+body+tip;
   };
   render(null);
   svg.onpointermove=e=>{ const r=svg.getBoundingClientRect(); const x=(e.clientX-r.left)*W/r.width; render(Math.min(years,Math.max(1,Math.round((x-L)/((W-L-R)/years))))); };
   svg.onclick=svg.onpointermove; svg.onpointerleave=()=>render(null);
-  $('cb-say').innerHTML = !cross ? `到期前，配息資產都比剩下的貸款少。`
-    : cross.y===0 ? `一開始，配息資產就比貸款多。`
-    : `<b>第 ${cross.y} 年起</b>，你手上的配息資產（${wan(asset)}）就超過剩下的貸款。`;
+  $('cb-say').innerHTML = !cross ? `到期前，投入資金都比剩下的貸款少。`
+    : cross.y===0 ? `一開始，投入資金就比貸款多。`
+    : `<b>第 ${cross.y} 年起</b>，你手上的投入資金（${wan(asset)}）就超過剩下的貸款。`;
 }
 
 function buildDetail(){
   if(!S) return;
-  const {P,r,rIn,BUF,years,m,G,gPay,pay,inv,invested,reserve,y,res,div,self,gSelf,FEE,feeAmt,LEVp,LR,levAmt,levCost,totalInv,gross}=S;
+  const {P,r,rIn,BUF,years,m,G,gPay,pay,inv,invested,reserve,y,res,div,self,gSelf,LEVp,LR,levAmt,levCost,totalInv,gross}=S;
   const firstInt=P*m;
   const gRow = G ? `<li><span>寬限期（前 ${G} 個月）每月只繳利息</span><b>${fmt(gPay)} 元</b></li>
     <li><span>　寬限期內${gSelf>0?'每月自己付':'每月多出'}</span><b class="${gSelf>0?'':'g'}">${fmt(Math.abs(gSelf))} 元</b></li>` : '';
@@ -501,7 +502,6 @@ function buildDetail(){
     <li><span>配息要全額付清貸款，配息率需要</span><b>${$('r-be').textContent}</b></li>
     <li class="tot"><span>${G?'寬限期後':''}${self>0?'每月自己付':'每月多出'}</span><b class="${self>0?'':'g'}">${fmt(Math.abs(self))} 元</b></li>`;
 
-  const mo=v=>{ const n=Math.floor(v); return n>=12 ? `${n} 個月（約 ${Math.round(n/12*10)/10} 年）` : `${n} 個月`; };
   const hasRv=reserve>0;
   $('rv-sec').hidden=$('rv-list').hidden=!hasRv; $('y-tbl').classList.toggle('no-rv',!hasRv);
   if(hasRv){
