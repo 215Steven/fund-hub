@@ -113,6 +113,7 @@ tbody tr:last-child td{border-bottom:0}
 tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
 .tbl.no-rv .rvc{display:none}
 .n-w{display:none}
+.tbl-unit{display:none;font-size:.78rem;color:var(--muted);margin:-4px 0 6px}
 .calc-list li{flex-wrap:wrap}
 .calc-list li b{margin-left:auto;text-align:right}
 .g{color:var(--div-deep);font-weight:700}
@@ -185,7 +186,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
   .tbl thead th:first-child,.tbl tfoot td:first-child{background:var(--bg)}
   .tbl th:nth-child(3),.tbl td:nth-child(3),.tbl .rvc{display:none}
   .tbl table{font-size:.84rem}
-  .n-f{display:none}.n-w{display:inline}
+  .n-f{display:none}.n-w{display:inline}.yr{display:none}.tbl-unit{display:block}
   th,td{padding:9px 7px}
   .sh-top{padding:14px 16px}.sh-body{padding:14px 16px 28px}
 }
@@ -302,9 +303,10 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
         <figcaption class="lgc"><span class="ar" style="--c:#10223f">剩下的貸款</span><span style="--c:#12a37a">你的投入資金</span><span class="hint2">點圖看當年數字</span></figcaption>
       </figure>
       <div class="sec">逐年明細</div>
+      <p class="tbl-unit">每年金額，單位：萬元</p>
       <div class="tbl" id="y-tbl">
         <table>
-          <thead><tr><th>年份</th><th>貸款（年）</th><th>其中利息</th><th>配息（年）</th><th>自己付（年）</th><th class="rvc">保留資金</th><th>貸款餘額</th></tr></thead>
+          <thead><tr><th>年份</th><th>貸款<span class="yr">（年）</span></th><th>其中利息</th><th>配息<span class="yr">（年）</span></th><th>自己付<span class="yr">（年）</span></th><th class="rvc">保留資金</th><th>貸款餘額</th></tr></thead>
           <tbody id="y-body"></tbody>
           <tfoot><tr id="y-foot"></tr></tfoot>
         </table>
@@ -517,7 +519,7 @@ function buildDetail(){
 
   const {yrs,pts}=schedule();
   let tPay=0,tInt=0,tDiv=0;
-  const nf=v=>`<span class="n-f">${fmt(v)}</span><span class="n-w">${wan(v)}</span>`;   // 手機改用「萬」
+  const nf=v=>`<span class="n-f">${fmt(v)}</span><span class="n-w">${(Math.round(v/1e3)/10).toLocaleString('zh-TW')}</span>`;   // 手機改用「萬」
   $('y-body').innerHTML=yrs.map(r=>{ tPay+=r.yp; tInt+=r.yi; tDiv+=r.yd;
     const tag=r.grace==='all'?'（寬限）':r.grace==='part'?'（部分寬限）':'';
     return `<tr><td>第 ${r.yr} 年${tag}</td><td>${nf(r.yp)}</td><td>${nf(r.yi)}</td><td class="g">${nf(r.yd)}</td><td class="${r.ys>0?'':'g'}">${r.ys>0?nf(r.ys):'+'+nf(-r.ys)}</td><td class="rvc">${wan(reserve)}</td><td>${r.bal<1?'已還清':wan(r.bal)}</td></tr>`; }).join('');
