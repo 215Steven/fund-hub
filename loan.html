@@ -603,7 +603,8 @@ function readURL(){
   if(q.has('lev') && !isNaN(+q.get('lev'))) $('lev').value=Math.min(50,Math.max(0,+q.get('lev')));
 }
 function stateURL(){
-  const q=new URLSearchParams();
+  const q=new URLSearchParams(location.search);   // 保留 utm 等其他參數
+  [...Object.values(QK),'buf','ron','rv','rp','lev'].forEach(k=>q.delete(k));
   Object.entries(QK).forEach(([id,k])=>{ const v=String(num(id)); if(v!==String(+String(DEF[id]).replace(/,/g,''))) q.set(k,v); });
   if(!$('buf').checked) q.set('buf','0');
   if(!$('resv-on').checked) q.set('ron','0');
