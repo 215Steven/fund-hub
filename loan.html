@@ -256,7 +256,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
           <div class="full grp grp2">投入</div>
           <div class="full"><label for="inv">投入資金</label><div class="in"><input id="inv" inputmode="decimal" enterkeyhint="next" value="700"><span>萬</span></div></div>
           <div class="full"><div class="lev-h"><label for="yield">年化配息率</label><span class="yv"><input id="yield" inputmode="decimal" enterkeyhint="done" value="8" aria-label="年化配息率數值">%</span></div>
-            <input type="range" class="sl" id="yield-r" min="0" max="15" step="0.1" value="8" aria-label="年化配息率拉桿（%）">
+            <input type="range" class="sl" id="yield-r" min="0" max="20" step="0.1" value="8" aria-label="年化配息率拉桿（%）">
             <div class="warn" id="y-warn"></div></div>
           <div class="full"><label class="buf rv-t"><input type="checkbox" id="resv-on" checked> 保留資金<small class="lb-s">救急＋手續費，含在投入資金裡</small></label>
             <div id="resv-box"><div class="in"><input id="resv" inputmode="decimal" value="" aria-label="保留資金金額（萬）"><span>萬</span></div>
@@ -358,8 +358,8 @@ function run(){
   $('rate-hint').textContent = BUF ? `以 ${r.toFixed(2)}% 計算（${rIn}% ＋ 0.5%）` : `以 ${rIn}% 計算`;
   const P=num('loan')*1e4, yIn=num('term'), years=Math.min(yIn,40), n=years*12;
   $('t-warn').textContent = yIn>40 ? '本利攤還最長 40 年，已用 40 年計算' : '';
-  const yRaw=num('yield'), y=Math.min(yRaw,15), inv=num('inv')*1e4, RON=$('resv-on').checked;
-  $('y-warn').textContent = yRaw>15 ? '配息率最高以 15% 計算' : yRaw>10 ? '配息率偏高，實際配息可能更低，請保守看待' : '';
+  const yRaw=num('yield'), y=Math.min(yRaw,20), inv=num('inv')*1e4, RON=$('resv-on').checked;
+  $('y-warn').textContent = yRaw>20 ? '配息率最高以 20% 計算' : yRaw>10 ? '配息率偏高，實際配息可能更低，請保守看待' : '';
   $('resv-box').hidden=!RON;
   if(RON && RP!=null) $('resv').value = inv>0 ? Math.round(inv*RP/100/1e3)/10 : 0;
   document.querySelectorAll('[data-rp]').forEach(b=>b.classList.toggle('on',RP!=null && +b.dataset.rp===RP));
@@ -595,7 +595,7 @@ function applyDefaults(){
 function readURL(){
   const q=new URLSearchParams(location.search);
   Object.entries(QK).forEach(([id,k])=>{ const v=q.get(k); if(v!=null && v!=='' && !isNaN(+v)) $(id).value = (id==='loan'||id==='inv') ? (+v).toLocaleString('zh-TW') : v; });
-  if(q.has('y')) $('yield-r').value=Math.min(15,num('yield'));
+  if(q.has('y')) $('yield-r').value=Math.min(20,num('yield'));
   if(q.get('buf')==='0') $('buf').checked=false;
   if(q.get('ron')==='0') $('resv-on').checked=false;
   if(q.has('rv') && !isNaN(+q.get('rv'))){ $('resv').value=q.get('rv'); RP=null; }
