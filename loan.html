@@ -130,6 +130,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
 .sl::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--div);cursor:pointer}
 .hint{font-size:.84rem;color:var(--soft);margin-top:6px}
 .warn{font-size:.84rem;color:#b45309;margin-top:6px}
+.warn.danger{color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:8px 10px;font-weight:700}
 .warn:empty{display:none}
 .graceline{margin-top:12px;background:rgba(255,200,69,.12);border:1px solid rgba(255,200,69,.35);border-radius:12px;padding:10px 12px;font-size:.9rem;color:#f4e3b0;line-height:1.6}
 .graceline b{color:#fff}
@@ -359,7 +360,10 @@ function run(){
   const P=num('loan')*1e4, yIn=num('term'), years=Math.min(yIn,40), n=years*12;
   $('t-warn').textContent = yIn>40 ? '本利攤還最長 40 年，已用 40 年計算' : '';
   const yRaw=num('yield'), y=Math.min(yRaw,20), inv=num('inv')*1e4, RON=$('resv-on').checked;
-  $('y-warn').textContent = yRaw>20 ? '配息率最高以 20% 計算' : yRaw>10 ? '配息率偏高，實際配息可能更低，請保守看待' : '';
+  const yw=$('y-warn'), yDanger=yRaw>15;
+  yw.classList.toggle('danger',yDanger);
+  yw.textContent = yDanger ? `危險：配息率超過 15%，配息很可能來自本金，隨時會被調降，本金也可能大幅虧損，不適合拿來規劃還貸款${yRaw>20?'（最高以 20% 計算）':''}`
+    : yRaw>10 ? '配息率偏高，實際配息可能更低，請保守看待' : '';
   $('resv-box').hidden=!RON;
   if(RON && RP!=null) $('resv').value = inv>0 ? Math.round(inv*RP/100/1e3)/10 : 0;
   document.querySelectorAll('[data-rp]').forEach(b=>b.classList.toggle('on',RP!=null && +b.dataset.rp===RP));
