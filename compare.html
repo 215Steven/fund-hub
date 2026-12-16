@@ -47,7 +47,8 @@
   .chip .t b{font-size:13px;color:var(--navy);margin-right:6px}
   .chip .t span{font-size:13.5px}
   .chip .t em{display:block;font-style:normal;font-size:12px;color:var(--muted)}
-  .chip .x{flex:none;border:0;background:none;color:#5f6c7e;font-size:20px;line-height:1;cursor:pointer;padding:4px 6px;border-radius:6px}
+  .chip .x{flex:none;border:0;background:none;color:#5f6c7e;font-size:20px;line-height:1;cursor:pointer;width:40px;height:40px;margin:-6px -6px -6px 0;display:flex;align-items:center;justify-content:center;border-radius:8px}
+  .pos{color:#1d4ed8;font-weight:600}.neg{color:#dc2626;font-weight:600}
   .chip .x:hover{color:var(--text);background:#eef2f7}
 
   /* 控制列 */
@@ -181,6 +182,7 @@
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function ymdSlash(d) { return d.getFullYear() + '/' + pad(d.getMonth() + 1) + '/' + pad(d.getDate()); }
   function fmtDate(s) { return s ? s.replace(/-/g, '/') : ''; }
+  function pctC(v, dg) { var t = pct(v, dg); if (t === '—' || !v) return t; return '<span class="' + (v > 0 ? 'pos' : 'neg') + '">' + t + '</span>'; }
   function pct(v, dg) { if (v == null || !isFinite(v)) return '—'; return (v > 0 ? '+' : '') + v.toFixed(dg == null ? 1 : dg) + '%'; }
   function num(v, dg) { return (v == null || !isFinite(v)) ? '—' : v.toFixed(dg == null ? 2 : dg); }
 
@@ -555,8 +557,8 @@
     h += row('計算期間', function (x) {
       return x.s ? fmtDate(x.s.dates[0]).substring(2) + '<span class="small">至 ' + fmtDate(x.s.dates[x.s.dates.length - 1]).substring(2) + '</span>' : '—';
     });
-    h += row('總報酬', function (x) { return x.st ? pct(x.st.total) : '—'; });
-    h += row('年化報酬', function (x) { return x.st ? pct(x.st.cagr) : '—'; });
+    h += row('總報酬', function (x) { return x.st ? pctC(x.st.total) : '—'; });
+    h += row('年化報酬', function (x) { return x.st ? pctC(x.st.cagr) : '—'; });
     h += row('年化波動<span class="small">月報酬年化</span>', function (x) { return x.st && x.st.vol != null ? num(x.st.vol, 2) + '%' : '—'; });
     h += row('最大回撤', function (x) {
       return x.st ? pct(x.st.mdd) + '<span class="small">' + fmtDate(x.st.mddFrom).substring(2) + '～' + fmtDate(x.st.mddTo).substring(2) + '</span>' : '—';
@@ -565,9 +567,9 @@
     h += row('索提諾<span class="small">未年化</span>', function (x) { return x.st ? num(x.st.sortino) : '—'; });
     h += row('Calmar', function (x) { return x.st ? num(x.st.calmar) : '—'; });
     h += sec('富邦公布報酬率（含息，算到最新淨值日）');
-    h += row('近 6 個月', function (x) { return x.f.ret6m != null ? pct(x.f.ret6m, 2) : '—'; });
-    h += row('近 1 年', function (x) { return x.f.ret1y != null ? pct(x.f.ret1y, 2) : '—'; });
-    h += row('近 3 年', function (x) { return x.f.ret3y != null ? pct(x.f.ret3y, 2) : '—'; });
+    h += row('近 6 個月', function (x) { return x.f.ret6m != null ? pctC(x.f.ret6m, 2) : '—'; });
+    h += row('近 1 年', function (x) { return x.f.ret1y != null ? pctC(x.f.ret1y, 2) : '—'; });
+    h += row('近 3 年', function (x) { return x.f.ret3y != null ? pctC(x.f.ret3y, 2) : '—'; });
     h += '</tbody></table>';
     $('tbl').innerHTML = h;
   }

@@ -38,3 +38,19 @@ button[onclick="startLoad(true)"]{display:none!important}
 /* 展開後歷史月份的口徑說明（fh-common.js 的 fh-div-flag 加上的） */
 .fh-rest-note{font-size:12px;line-height:1.5;color:#5f6c7e;margin-top:4px}
 /* a11y 2026-12-08 */
+
+/* 手機版：資料列往上提。統計方塊只留「最後更新／立即更新」，
+   筆數列縮小，永久會員標籤在首頁已看得到，這裡不重複顯示。 */
+@media (max-width:767px){
+  .vcct-stats>.vcct-stat:not(:last-child),
+  .vbct-stats>.vbct-stat:not(:last-child),
+  .und-stats>.und-stat:not(:last-child){display:none!important}
+  .vcct-stats>.vcct-stat:last-child,
+  .vbct-stats>.vbct-stat:last-child,
+  .und-stats>.und-stat:last-child{grid-column:1/-1;flex:1 1 100%!important}
+  #vcct-rowcnt,#vbct-rowcnt,#und-rowcnt{padding:4px 12px!important}
+  .hub-bar{padding:6px 0 0!important}
+  .hub-bar .hub-chip.stu{display:none!important}
+  /* 吸頂排序列用 -12px 滿版，容器內距只有 10px，會多出 2px 左右晃動 */
+  body{overflow-x:clip}
+}

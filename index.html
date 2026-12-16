@@ -21,7 +21,7 @@
   body{margin:0;background:var(--bg);color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
     line-height:1.65;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+  .wrap{max-width:1048px;margin:0 auto;padding:0 20px}
 
   header{background:linear-gradient(135deg,#0f2744,#1e3a5f);color:#fff;padding:54px 0 64px}
   header .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.8px;
@@ -333,6 +333,33 @@
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="853">
 <meta name="twitter:card" content="summary_large_image">
+
+<style id="fh-home-ux">
+/* 入口卡：每張保單一張卡，工具與組合試算兩顆按鈕；新功能兩張並排 */
+.grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+.grid .tile.ins{grid-column:span 2}
+.grid .tile.wide{grid-column:span 3}
+.tile.ins{cursor:default}
+.tile.ins:hover{transform:none}
+.tile.ins::after{display:none}
+.tile .acts{display:flex;gap:8px;margin-top:auto;padding-top:12px;flex-wrap:wrap}
+.tile .act{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;min-height:40px;padding:8px 10px;
+  border-radius:9px;border:1px solid #c7d7ee;background:#fff;text-decoration:none;text-align:center;transition:background .15s,border-color .15s}
+.tile .act:first-child{background:var(--blue);border-color:var(--blue)}
+.tile .act:first-child .go{color:#fff}
+.tile .act:hover{background:#eef4fd}
+.tile .act:first-child:hover{background:#1a44bd}
+.tile .act .go{padding:0;margin:0;font-size:13px;white-space:nowrap}
+.tile .act.locked{opacity:.75}
+.tile .act.locked .go{color:#5f6c7e}
+@media(max-width:860px){.grid .tile.ins{grid-column:span 3}.grid .tile.ins:first-child{grid-column:1/-1}}
+@media(max-width:620px){.grid{grid-template-columns:1fr!important}.grid .tile.ins,.grid .tile.wide,.grid .tile.ins:first-child{grid-column:auto}
+  .tile .act .go{font-size:12.5px}}
+/* 自選、配息變動：補內距，跟其他卡片一致 */
+#fav,#dv-sect{padding:20px 22px;margin-top:16px}
+#fav .fav-head,#dv-sect .fav-head{margin-bottom:10px}
+@media(max-width:620px){#fav,#dv-sect{padding:16px 14px}}
+</style>
 <style id="fh-a11y">a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,[tabindex]:focus-visible,[role="button"]:focus-visible{outline:2px solid #2657a0!important;outline-offset:2px!important}input:focus-visible,textarea:focus-visible{outline:2px solid #2657a0!important;outline-offset:1px!important}h1.vcct-title,h1.vbct-title,h1.und-title{margin:0}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
 </head>
 <body>
@@ -364,21 +391,18 @@
 
   <!-- 未開通 -->
   <div class="grid">
-    <a class="card tile" href="/vcct" data-tool="VCCT" data-blog="https://oosayhi.com/vcct/"><span class="pill">年金</span><div class="code">VCCT</div>
-      <div class="nm">真豐利變額年金保險</div><div class="go">打開 →</div></a>
-    <a class="card tile pf" href="/portfolio?ins=VCCT" data-pf="VCCT"><div class="code">VCCT 組合試算</div>
-      <div class="nm">自訂權重、回測與配息試算</div><div class="go">打開 →</div></a>
-    <a class="card tile" href="/vbct" data-tool="VBCT" data-blog="https://oosayhi.com/vbct/"><span class="pill">年金</span><div class="code">VBCT</div>
-      <div class="nm">真有利變額年金保險</div><div class="go">打開 →</div></a>
-    <a class="card tile pf" href="/portfolio?ins=VBCT" data-pf="VBCT"><div class="code">VBCT 組合試算</div>
-      <div class="nm">自訂權重、回測與配息試算</div><div class="go">打開 →</div></a>
-    <a class="card tile" href="/und" data-tool="UND" data-blog="https://oosayhi.com/und/"><span class="pill">壽險</span><div class="code">UND</div>
-      <div class="nm">年年吉祥變額萬能壽險</div><div class="go">打開 →</div></a>
-    <a class="card tile pf" href="/portfolio?ins=UND" data-pf="UND"><div class="code">UND 組合試算</div>
-      <div class="nm">自訂權重、回測與配息試算</div><div class="go">打開 →</div></a>
-    <a class="card tile" href="/compare" data-compare style="grid-column:1/-1"><span class="pill">新功能</span><div class="code">標的比較</div>
+    <div class="card tile ins"><span class="pill">年金</span><div class="code">VCCT</div>
+      <div class="nm">真豐利變額年金保險</div>
+      <div class="acts"><a class="act" href="/vcct" data-tool="VCCT" data-blog="https://oosayhi.com/vcct/"><span class="go">配息率工具 →</span></a><a class="act pf" href="/portfolio?ins=VCCT" data-pf="VCCT"><span class="go">組合試算 →</span></a></div></div>
+    <div class="card tile ins"><span class="pill">年金</span><div class="code">VBCT</div>
+      <div class="nm">真有利變額年金保險</div>
+      <div class="acts"><a class="act" href="/vbct" data-tool="VBCT" data-blog="https://oosayhi.com/vbct/"><span class="go">配息率工具 →</span></a><a class="act pf" href="/portfolio?ins=VBCT" data-pf="VBCT"><span class="go">組合試算 →</span></a></div></div>
+    <div class="card tile ins"><span class="pill">壽險</span><div class="code">UND</div>
+      <div class="nm">年年吉祥變額萬能壽險</div>
+      <div class="acts"><a class="act" href="/und" data-tool="UND" data-blog="https://oosayhi.com/und/"><span class="go">配息率工具 →</span></a><a class="act pf" href="/portfolio?ins=UND" data-pf="UND"><span class="go">組合試算 →</span></a></div></div>
+    <a class="card tile wide" href="/compare" data-compare><span class="pill">新功能</span><div class="code">標的比較</div>
       <div class="nm">挑 2～4 檔並排比較走勢、配息和風險數字，三張保單的標的都能選</div><div class="go">打開 →</div></a>
-    <a class="card tile" href="/loan" style="grid-column:1/-1"><span class="pill">新功能</span><div class="code">配息繳貸款試算</div>
+    <a class="card tile wide" href="/loan"><span class="pill">新功能</span><div class="code">配息繳貸款試算</div>
       <div class="nm">貸款月繳 vs 每月配息，算出每月要自己付多少</div><div class="go">打開 →</div></a>
   </div>
 
@@ -589,14 +613,14 @@
     for (var i = 0; i < tools.length; i++) {
       var a = tools[i], code = a.getAttribute("data-tool"), go = a.querySelector(".go");
       a.href = open ? ("/" + code.toLowerCase()) : a.getAttribute("data-blog");
-      if (go) go.textContent = open ? "打開 →" : "部落格版（免費）→";
+      if (go) go.textContent = open ? "配息率工具 →" : "部落格版（免費）→";
     }
     var pfs = document.querySelectorAll("[data-pf]");
     for (var j = 0; j < pfs.length; j++) {
       var b = pfs[j], pc = b.getAttribute("data-pf"), g2 = b.querySelector(".go");
       b.href = open ? ("/portfolio?ins=" + pc) : "#gate";
       b.classList.toggle("locked", !open);
-      if (g2) g2.textContent = open ? "打開 →" : "開通後使用";
+      if (g2) g2.textContent = open ? "組合試算 →" : "組合試算・開通後使用";
     }
   }
 
@@ -1087,7 +1111,7 @@ table.dvt .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
     sec.className = 'card dv-sect';
     sec.id = 'dv-sect';
     sec.innerHTML =
-      '<div class="fav-head"><h2>配息變動 · 門檻 ' + TH + '% <span id="dv-cnt" class="muted"></span></h2></div>' +
+      '<div class="fav-head"><h2>配息變動</h2><span class="fav-count">門檻 ' + TH + '%・<span id="dv-cnt"></span></span></div>' +
       '<p class="dv-note">列出配息調整幅度較大、或連續往同一個方向調整的標的。配息變多不代表賺得多，可能是配到本金，兩個方向都只是提醒你去看一下。</p>' +
       '<details class="dv-rule" style="margin:-2px 0 12px;font-size:13px;line-height:1.7;color:#5b6b82">' +
       '<summary style="cursor:pointer;color:#2657a0;font-weight:600">判斷方式</summary>' +
@@ -1130,7 +1154,7 @@ table.dvt .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
       var nw = null;
       lists.forEach(function (x) { if (x && x.savedAt && (!nw || (x.fetchedAt || 0) > (nw.fetchedAt || 0))) nw = x; });
       var cnt = document.getElementById('dv-cnt');
-      if (cnt && nw) cnt.textContent += ' · 資料時間 ' + nw.savedAt;
+      if (cnt && nw) cnt.textContent += '・資料時間 ' + nw.savedAt;
     });
   }
   // 首頁開著不關、或手機切回來時瀏覽器直接還原舊畫面，配息變動會一直停在舊資料。
