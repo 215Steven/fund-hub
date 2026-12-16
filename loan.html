@@ -66,6 +66,15 @@ label{display:block;font-weight:600;font-size:.9rem;color:var(--muted);margin-bo
 .res small{display:block;color:#b9c5d8;font-size:.95rem}
 .big{font-size:clamp(2.6rem,9vw,3.4rem);font-weight:800;letter-spacing:-.02em;line-height:1.1;color:var(--you);margin-top:2px}
 .big.plus{color:#7ee2bd}
+.res.risky .big{color:#c9d7e8;opacity:.6;text-decoration:line-through;text-decoration-thickness:3px}
+.res-warn{margin-top:10px;background:#fef2f2;color:#b91c1c;border-radius:12px;padding:10px 12px;font-size:.88rem;font-weight:700;line-height:1.55}
+.dock.risky b{color:#b91c1c}
+.in.bad{border-color:#dc2626;background:#fef2f2}
+.sl.yl{background:linear-gradient(90deg,var(--line) 0 75%,#fecaca 75% 100%)}
+.ticks .hot{color:#b91c1c;font-weight:700}
+.y-more{display:block;width:100%;margin-top:10px;font:700 .9rem var(--sans);border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:10px;cursor:pointer;min-height:44px}
+.y-more:hover{border-color:var(--ink)}
+#y-body.collapsed tr:nth-child(n+11){display:none}
 .bar{display:flex;height:18px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.12);margin:18px 0 8px}
 .bar i{height:100%;transition:width .4s ease}
 .lg{display:flex;justify-content:space-between;font-size:.86rem;color:#c3cddd}
@@ -257,7 +266,8 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
           <div class="full grp grp2">投入</div>
           <div class="full"><label for="inv">投入資金</label><div class="in"><input id="inv" inputmode="decimal" enterkeyhint="next" value="700"><span>萬</span></div></div>
           <div class="full"><div class="lev-h"><label for="yield">年化配息率</label><span class="yv"><input id="yield" inputmode="decimal" enterkeyhint="done" value="8" aria-label="年化配息率數值">%</span></div>
-            <input type="range" class="sl" id="yield-r" min="0" max="20" step="0.1" value="8" aria-label="年化配息率拉桿（%）">
+            <input type="range" class="sl yl" id="yield-r" min="0" max="20" step="0.1" value="8" aria-label="年化配息率拉桿（%）">
+            <div class="ticks" aria-hidden="true"><span>0</span><span>5</span><span>10</span><span class="hot">15</span><span class="hot">20%</span></div>
             <div class="warn" id="y-warn"></div></div>
           <div class="full"><label class="buf rv-t"><input type="checkbox" id="resv-on" checked> 保留資金<small class="lb-s">救急＋手續費，含在投入資金裡</small></label>
             <div id="resv-box"><div class="in"><input id="resv" inputmode="decimal" value="" aria-label="保留資金金額（萬）"><span>萬</span></div>
@@ -287,6 +297,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
         <span class="sr-only" id="sr-live" aria-live="polite"></span>
         <small id="r-k">每月還要自己付</small>
         <div class="big" id="r-big">—</div>
+        <div class="res-warn" id="r-warn" hidden>配息率超過 15%，這個結果很可能過度樂觀，不能當作還款依據。</div>
         <div class="bar" aria-hidden="true"><i id="b-div" style="background:var(--div)"></i><i id="b-you" style="background:var(--you)"></i></div>
         <div class="lg"><span style="--c:var(--div)">配息付 <b id="r-pct">—</b>・<b id="r-div">—</b></span><span style="--c:var(--you)">自己付 <b id="r-pct2">—</b></span></div>
         <div class="paybox"><span id="r-pay-l">每月貸款</span><b id="r-pay">—</b></div>
@@ -328,6 +339,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
           <tfoot><tr id="y-foot"></tr></tfoot>
         </table>
       </div>
+      <button type="button" class="y-more" id="y-more" hidden aria-controls="y-body"></button>
       <p class="sh-note">利息與本金依本利攤還逐月計算。保留資金是另外留著的錢，不拿去配息，也不用來付貸款。配息假設每年不變；實際會隨市場變動。</p>
     </div>
   </div>
@@ -362,6 +374,7 @@ function run(){
   const yRaw=num('yield'), y=Math.min(yRaw,20), inv=num('inv')*1e4, RON=$('resv-on').checked;
   const yw=$('y-warn'), yDanger=yRaw>15;
   yw.classList.toggle('danger',yDanger);
+  $('r-warn').hidden=!yDanger; document.querySelector('.res').classList.toggle('risky',yDanger); document.querySelector('.dock').classList.toggle('risky',yDanger);
   yw.textContent = yDanger ? `危險：配息率超過 15%，配息很可能來自本金，隨時會被調降，本金也可能大幅虧損，不適合拿來規劃還貸款${yRaw>20?'（最高以 20% 計算）':''}`
     : yRaw>10 ? '配息率偏高，實際配息可能更低，請保守看待' : '';
   $('resv-box').hidden=!RON;
@@ -369,6 +382,7 @@ function run(){
   document.querySelectorAll('[data-rp]').forEach(b=>b.classList.toggle('on',RP!=null && +b.dataset.rp===RP));
   const resAmt = RON ? Math.min(inv,(num('resv')||0)*1e4) : 0;   // 保留資金含在投入資金裡
   const res = inv>0 ? resAmt/inv*100 : 0;
+  [['loan',P>0],['term',n>0]].forEach(([id,ok])=>{ const box=$(id).closest('.in'); box.classList.toggle('bad',!ok); $(id).setAttribute('aria-invalid',String(!ok)); });
   if(!(P>0 && n>0)){
     S=null;
     ['r-big','r-pay','r-div','r-pct','r-pct2','d-v'].forEach(id=>$(id).textContent='—');
@@ -421,7 +435,7 @@ function run(){
       ? `每月自己付 <b>${fmt(sSelf)}</b> 元` + (more>0?`，多付 <span class="up">${fmt(more)}</span> 元`:'')
       : `仍付得完，每月多出 <b>${fmt(-sSelf)}</b> 元`)
     ;
-  $('adv-sum').textContent = [G?`寬限 ${G} 個月`:'無寬限期', LEVp?`槓桿 ${LEVp}%`:''].filter(Boolean).join('・');
+  $('adv-sum').textContent = [G?`寬限 ${G} 個月`:'無寬限期', LEVp?`槓桿 ${LEVp}%`:'不用槓桿'].filter(Boolean).join('・');
   const gl=$('r-grace');
   if(G){
     gl.hidden=false;
@@ -545,10 +559,15 @@ function buildDetail(){
   const {yrs,pts}=schedule();
   let tPay=0,tInt=0,tDiv=0;
   const nf=v=>`<span class="n-f">${fmt(v)}</span><span class="n-w">${(Math.round(v/1e3)/10).toLocaleString('zh-TW')}</span>`;   // 手機改用「萬」
+  const yb=$('y-body');
   $('y-body').innerHTML=yrs.map(r=>{ tPay+=r.yp; tInt+=r.yi; tDiv+=r.yd;
     const tag=r.grace==='all'?'（寬限）':r.grace==='part'?'（部分寬限）':'';
     return `<tr><td>第 ${r.yr} 年${tag}</td><td>${nf(r.yp)}</td><td>${nf(r.yi)}</td><td class="g">${nf(r.yd)}</td><td class="${r.ys>0?'':'g'}">${r.ys>0?nf(r.ys):'+'+nf(-r.ys)}</td><td class="rvc">${wan(reserve)}</td><td>${r.bal<1?'已還清':wan(r.bal)}</td></tr>`; }).join('');
   const tSelf=tPay-tDiv;
+  const ym=$('y-more'), longT=yrs.length>10;
+  if(!longT){ yb.classList.remove('collapsed'); ym.hidden=true; }
+  else { if(buildDetail._open!==true) yb.classList.add('collapsed'); ym.hidden=false;
+    const open=!yb.classList.contains('collapsed'); ym.textContent=open?'收起，只看前 10 年':`顯示全部 ${yrs.length} 年`; ym.setAttribute('aria-expanded',String(open)); }
   $('y-foot').innerHTML=`<td>合計</td><td>${nf(tPay)}</td><td>${nf(tInt)}</td><td class="g">${nf(tDiv)}</td><td>${tSelf>0?nf(tSelf):'+'+nf(-tSelf)}</td><td class="rvc">${wan(reserve)}</td><td>—</td>`;
   $('t-list').innerHTML=`
     <li><span>${years} 年貸款總共繳</span><b>${wan(tPay)}</b></li>
@@ -563,6 +582,7 @@ function buildDetail(){
 function openDetail(){ if(!S){ $('loan').focus(); return; } $('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); }
 let rzT; addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ if(S) buildDetail(); },150); });
 $('open-detail').addEventListener('click',openDetail);
+$('y-more').addEventListener('click',()=>{ const yb=$('y-body'); buildDetail._open=yb.classList.contains('collapsed'); yb.classList.toggle('collapsed',!buildDetail._open); buildDetail(); });
 $('open-detail-2').addEventListener('click',openDetail);
 
 /* 保留資金：手動輸入金額就不再跟著投入資金變動 */
@@ -573,6 +593,7 @@ const pairs={yield:'yield-r'};
 $('buf').addEventListener('change',run);
 $('lev').addEventListener('input',run);
 $('yield').addEventListener('input',()=>{ $('yield-r').value=num('yield'); run(); });
+document.querySelectorAll('.in input, #yield').forEach(i=>i.addEventListener('focus',()=>setTimeout(()=>{ try{ i.select(); }catch(e){} },0)));
 document.querySelectorAll('.in input').forEach(i=>{
   i.addEventListener('input',()=>{ if(pairs[i.id]){ const v=num(i.id); if(!isNaN(v)) $(pairs[i.id]).value=v; } run(); });
   i.addEventListener('blur',()=>{ if(i.id==='loan'||i.id==='inv'){ const v=num(i.id); if(v) i.value=v.toLocaleString('zh-TW'); } });
@@ -646,10 +667,12 @@ function buildPrintArea(){
   ];
   const head=`<div class="pa-head"><div><div class="pa-brand">基金小工具・配息繳貸款試算</div><div class="pa-title">試算明細</div></div><div class="pa-date">${fmtD}</div></div>
     <div class="pa-big"><span>${$('r-k').textContent}</span><b>${$('r-big').textContent}</b></div>
+    ${document.querySelector('.res').classList.contains('risky')?`<div class="res-warn" style="margin:-4px 0 12px">${$('r-warn').textContent}</div>`:''}
     <table class="pa-in"><tbody>${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table>`;
   const body=document.querySelector('#detail .sh-body').cloneNode(true);
   body.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
-  body.querySelectorAll('.hint2').forEach(e=>e.remove());
+  body.querySelectorAll('.hint2,.y-more').forEach(e=>e.remove());
+  body.querySelectorAll('.collapsed').forEach(e=>e.classList.remove('collapsed'));
   const foot=`<p class="pa-foot">本試算以輸入的利率、配息率不變估算，ETF 市值與配息會變動，非收益保證，不構成投資建議。借錢投資有本金虧損風險。<br>fund.oosayhi.com/loan</p>`;
   const pa=$('print-area'); pa.innerHTML=head; pa.appendChild(body); pa.insertAdjacentHTML('beforeend',foot);
   return pa;
