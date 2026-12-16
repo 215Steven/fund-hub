@@ -52,5 +52,5 @@ button[onclick="startLoad(true)"]{display:none!important}
   .hub-bar{padding:6px 0 0!important}
   .hub-bar .hub-chip.stu{display:none!important}
   /* 吸頂排序列用 -12px 滿版，容器內距只有 10px，會多出 2px 左右晃動 */
-  body{overflow-x:clip}
+  html{overflow-x:clip}
 }
