@@ -321,8 +321,6 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
       <button type="button" class="y-more" id="y-more" hidden aria-controls="y-body"></button>
       <div class="sec">每月怎麼算</div>
       <ul class="calc-list" id="m-list"></ul>
-      <div class="sec" id="rv-sec">保留資金</div>
-      <ul class="calc-list" id="rv-list"></ul>
       <div class="sec">全期合計</div>
       <ul class="calc-list" id="t-list"></ul>
       <p class="sh-note">利息與本金依本利攤還逐月計算。保留資金是另外留著的錢，不拿去配息，也不用來付貸款。配息假設每年不變；實際會隨市場變動。</p>
@@ -460,24 +458,21 @@ function buildDetail(){
   const gRow = G ? `<li><span>寬限期（前 ${G} 個月）每月只繳利息</span><b>${fmt(gPay)} 元</b></li>
     <li><span>　寬限期內${gSelf>0?'每月自己付':'每月多出'}</span><b class="${gSelf>0?'':'g'}">${fmt(Math.abs(gSelf))} 元</b></li>` : '';
   $('m-list').innerHTML=`
-    <li><span>計算利率</span><b>${BUF?`${rIn}% ＋ 緩衝 0.5% ＝ ${r.toFixed(2)}%`:`${rIn}%`}</b></li>
-    ${gRow}
-    <li><span>${G?'寬限期後每月貸款':'每月貸款（本利攤還）'}</span><b>${fmt(pay)} 元</b></li>
-    ${G?'':`<li><span>　第一個月：利息 ／ 本金</span><b>${fmt(firstInt)} ／ ${fmt(pay-firstInt)}</b></li>`}
-    ${levAmt>0?`<li><span>槓桿借入（投入資金 × ${LEVp}%）</span><b>${wan(levAmt)}</b></li>`:''}
-    <li><span>每月配息 = ${wan(totalInv)} × ${y}% ÷ 12</span><b class="g">− ${fmt(gross)} 元</b></li>
-    ${levAmt>0?`<li><span>槓桿利息 = ${wan(levAmt)} × ${LR}% ÷ 12</span><b class="r">＋ ${fmt(levCost)} 元</b></li>`:''}
-    <li><span>配息要全額付清貸款，配息率需要</span><b>${$('r-be').textContent}</b></li>
+    <li><span>計算利率</span><b>${BUF?`${r.toFixed(2)}%（${rIn}%＋0.5%）`:`${rIn}%`}</b></li>
+    ${G?`<li><span>寬限期（前 ${G} 個月）只繳利息</span><b>${fmt(gPay)} 元</b></li>
+    <li><span>　寬限期內${gSelf>0?'自己付':'每月多出'}</span><b class="${gSelf>0?'':'g'}">${fmt(Math.abs(gSelf))} 元</b></li>`:''}
+    <li><span>${G?'寬限期後每月貸款':'每月貸款'}</span><b>${fmt(pay)} 元</b></li>
+    ${G?'':`<li><span>　首月利息／本金</span><b>${fmt(firstInt)}／${fmt(pay-firstInt)}</b></li>`}
+    ${reserve>0?`<li><span>保留資金（${Math.round(res*10)/10}%，不投入）</span><b>${wan(reserve)}</b></li>`:''}
+    <li><span>拿去配息</span><b>${wan(invested)}</b></li>
+    ${levAmt>0?`<li><span>槓桿借入（${LEVp}%）</span><b>${wan(levAmt)}</b></li>`:''}
+    <li><span>每月配息（${y}%）</span><b class="g">− ${fmt(gross)} 元</b></li>
+    ${levAmt>0?`<li><span>槓桿利息（${LR}%）</span><b class="r">＋ ${fmt(levCost)} 元</b></li>`:''}
+    <li><span>打平所需配息率</span><b>${$('r-be').textContent}</b></li>
     <li class="tot"><span>${G?'寬限期後':''}${self>0?'每月自己付':'每月多出'}</span><b class="${self>0?'':'g'}">${fmt(Math.abs(self))} 元</b></li>`;
 
   const hasRv=reserve>0;
-  $('rv-sec').hidden=$('rv-list').hidden=!hasRv; $('y-tbl').classList.toggle('no-rv',!hasRv);
-  if(hasRv){
-    $('rv-list').innerHTML=`
-    <li><span>保留金額（投入資金的 ${Math.round(res*10)/10}%，救急＋手續費）</span><b>${wan(reserve)}</b></li>
-    <li><span>實際拿去配息</span><b>${wan(invested)}</b></li>
-    <li class="tot"><span>這筆錢一直在你手上，不拿去配息、也不用來付貸款</span><b>${wan(reserve)}</b></li>`;
-  }
+  $('y-tbl').classList.toggle('no-rv',!hasRv);
 
   const {yrs}=schedule();
   let tPay=0,tInt=0,tDiv=0;
@@ -505,7 +500,7 @@ function openDetail(){ if(!S){ $('loan').focus(); return; } $('detail').scrollIn
 let rzT; addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ if(S) buildDetail(); },150); });
 $('open-detail').addEventListener('click',openDetail);
 $('y-more').addEventListener('click',()=>{ const yb=$('y-body'); buildDetail._open=yb.classList.contains('collapsed'); yb.classList.toggle('collapsed',!buildDetail._open); buildDetail(); });
-$('open-detail-2').addEventListener('click',openDetail);
+$('open-detail-2').addEventListener('click',()=>{ if(inDetail){ document.querySelector('.layout').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); } else openDetail(); });
 
 /* 保留資金：手動輸入金額就不再跟著投入資金變動 */
 $('resv').addEventListener('input',()=>{ RP=null; });
@@ -572,7 +567,10 @@ readURL();
 run();
 /* 手機：結果卡已經在畫面上時，藏起底部摘要列 */
 const dock=document.querySelector('.dock'), resCard=document.querySelector('.res');
-function syncDock(){ const b=resCard.getBoundingClientRect(); dock.style.display=(b.top<innerHeight&&b.bottom>0)?'none':''; }
+let inDetail=false;
+function syncDock(){ const b=resCard.getBoundingClientRect(); dock.style.display=(b.top<innerHeight&&b.bottom>0)?'none':'';
+  const dt=$('detail'), r=dt.getBoundingClientRect(), now=!dt.hidden && r.top<innerHeight*0.5 && r.bottom>0;
+  if(now!==inDetail){ inDetail=now; $('open-detail-2').textContent= now?'回到試算 ↑':'看明細 ↓'; } }
 addEventListener('scroll',syncDock,{passive:true}); addEventListener('resize',syncDock); syncDock();
 </script>
 <div id="print-area" aria-hidden="true"></div>
