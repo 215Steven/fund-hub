@@ -72,7 +72,7 @@ label{display:block;font-weight:600;font-size:.9rem;color:var(--muted);margin-bo
 .in.bad{border-color:#dc2626;background:#fef2f2}
 .sl.yl{background:linear-gradient(90deg,var(--line) 0 75%,#fecaca 75% 100%)}
 .ticks .hot{color:#b91c1c;font-weight:700}
-.y-more{display:block;width:100%;margin-top:10px;font:700 .9rem var(--sans);border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:10px;cursor:pointer;min-height:44px}
+.y-more{display:block;width:100%;margin:10px 0 22px;font:700 .9rem var(--sans);border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:10px;cursor:pointer;min-height:44px}
 .y-more:hover{border-color:var(--ink)}
 #y-body.collapsed tr:nth-child(n+11){display:none}
 .bar{display:flex;height:18px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.12);margin:18px 0 8px}
@@ -143,15 +143,6 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
 .warn:empty{display:none}
 .graceline{margin-top:12px;background:rgba(255,200,69,.12);border:1px solid rgba(255,200,69,.35);border-radius:12px;padding:10px 12px;font-size:.9rem;color:#f4e3b0;line-height:1.6}
 .graceline b{color:#fff}
-.chart{margin:0 0 22px;border:1px solid var(--line);border-radius:16px;padding:12px 12px 8px}
-.chart svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}
-.ch-say{font-size:.95rem;margin:2px 4px 8px;color:var(--ink)}
-.ch-say b{color:var(--div-deep)}
-.lgc .sq::before{width:10px!important;height:10px!important;border-radius:3px!important;vertical-align:-1px!important}
-.lgc .ar::before{background:linear-gradient(var(--c) 0 3px,rgba(16,34,63,.15) 3px)!important;height:10px!important}
-.hint2{margin-left:auto;color:var(--soft)}
-.lgc{display:flex;flex-wrap:wrap;gap:14px;font-size:.84rem;color:var(--muted);padding:6px 4px 0}
-.lgc span::before{content:'';display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:3px;background:var(--c)}
 .buf{display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;color:var(--ink);margin-top:10px;cursor:pointer;min-height:44px}
 .buf-r{margin-top:2px;font-size:.84rem}
 .buf input{width:20px;height:20px;accent-color:var(--div)}
@@ -230,7 +221,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
 #print-area .sh-body{overflow:visible!important;max-height:none!important;padding:0!important}
 #print-area .tbl{overflow:visible}
 #print-area .tbl th,#print-area .tbl td{display:table-cell!important;position:static!important;box-shadow:none!important}
-#print-area .chart{break-inside:avoid}
+
 .pa-foot{font-size:.78rem;color:var(--soft);margin-top:16px;line-height:1.6}
 @media print{
   @page{size:A4;margin:12mm}
@@ -318,18 +309,6 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
         <button class="ex-btn" type="button" id="ex-pdf">存成 PDF</button>
       </div></div>
     <div class="sh-body">
-      <div class="sec">每月怎麼算</div>
-      <ul class="calc-list" id="m-list"></ul>
-      <div class="sec" id="rv-sec">保留資金</div>
-      <ul class="calc-list" id="rv-list"></ul>
-      <div class="sec">全期合計</div>
-      <ul class="calc-list" id="t-list"></ul>
-      <div class="sec">還欠多少 vs 手上有多少</div>
-      <figure class="chart">
-        <p class="ch-say" id="cb-say">—</p>
-        <svg id="chartB" viewBox="0 0 640 230" role="img" aria-label="貸款餘額與投入資金走勢"></svg>
-        <figcaption class="lgc"><span class="ar" style="--c:#10223f">剩下的貸款</span><span style="--c:#12a37a">你的投入資金</span><span class="hint2">點圖看當年數字</span></figcaption>
-      </figure>
       <div class="sec">逐年明細</div>
       <p class="tbl-unit">每年金額，單位：萬元</p>
       <div class="tbl" id="y-tbl">
@@ -340,6 +319,12 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
         </table>
       </div>
       <button type="button" class="y-more" id="y-more" hidden aria-controls="y-body"></button>
+      <div class="sec">每月怎麼算</div>
+      <ul class="calc-list" id="m-list"></ul>
+      <div class="sec" id="rv-sec">保留資金</div>
+      <ul class="calc-list" id="rv-list"></ul>
+      <div class="sec">全期合計</div>
+      <ul class="calc-list" id="t-list"></ul>
       <p class="sh-note">利息與本金依本利攤還逐月計算。保留資金是另外留著的錢，不拿去配息，也不用來付貸款。配息假設每年不變；實際會隨市場變動。</p>
     </div>
   </div>
@@ -468,68 +453,6 @@ function schedule(){
   return {yrs,pts};
 }
 
-const CH={W:640,H:230,L:54,R:12,T:16,B:30};
-function fitChart(svg){
-  const w=Math.max(300,Math.round(svg.getBoundingClientRect().width||640));
-  CH.W=w; CH.H=w<480?210:230; CH.L=w<480?46:54;
-  svg.setAttribute('viewBox',`0 0 ${w} ${CH.H}`);
-}
-function axes(max,years,X,Y){
-  const {W,H,L,R,T,B}=CH; let g='';
-  for(let i=0;i<=3;i++){ const v=max*i/3, yy=Y(v);
-    g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#eceee9"/>`+
-       `<text x="${L-8}" y="${yy+4}" text-anchor="end" font-size="12" fill="#7a8699">${v===0?'0':v>=1e5?Math.round(v/1e4).toLocaleString('zh-TW')+'萬':(v/1e4).toFixed(1)+'萬'}</text>`; }
-  const step=years<=10?2:years<=20?5:10;
-  for(let yv=step; yv<=years; yv+=step){ const x=X(yv-0.5), anc=x>W-R-24?'end':'middle'; g+=`<text x="${anc==='end'?W-R:x}" y="${H-9}" text-anchor="${anc}" font-size="12" fill="#7a8699">第${yv}年</text>`; }
-  return g;
-}
-function tipBox(x,y,lines){
-  const w=Math.max(...lines.map(l=>l.length))*12.5+20, h=lines.length*19+12;
-  const bx=Math.min(Math.max(x-w/2,CH.L),CH.W-CH.R-w), by=Math.max(2,y-h-10);
-  return `<g pointer-events="none"><rect x="${bx}" y="${by}" width="${w}" height="${h}" rx="8" fill="#10223f"/>`+
-    lines.map((l,i)=>`<text x="${bx+10}" y="${by+20+i*19}" font-size="12.5" fill="${i?'#d5deeb':'#fff'}" font-weight="${i?400:700}">${l}</text>`).join('')+`</g>`;
-}
-function bindTip(svg,years,X,render){
-  const pick=e=>{ const r=svg.getBoundingClientRect(); const x=(e.clientX-r.left)*CH.W/r.width;
-    const i=Math.min(years,Math.max(1,Math.ceil((x-CH.L)/((CH.W-CH.L-CH.R)/years)))); render(i); };
-  svg.onpointermove=pick; svg.onclick=pick; svg.onpointerleave=()=>render(null);
-}
-
-/* A：每年貸款的分擔（堆疊長條） */
-
-/* B：剩下的貸款 vs 投入資金 */
-function drawB(pts,years){
-  const svg=$('chartB'); fitChart(svg); const {W,H,L,R,T,B}=CH;
-  const asset=S.invested+S.reserve;
-  const max=Math.max(pts[0].bal,asset)*1.08;
-  const X=v=>L+(W-L-R)*v/years, Y=v=>T+(H-T-B)*(1-v/max);
-  const base=axes(max,years,v=>X(v+0.5),Y);
-  const path=pts.map(p=>`${X(p.y).toFixed(1)},${Y(p.bal).toFixed(1)}`).join(' ');
-  let cross=pts.find(p=>p.bal<=asset);
-  let mark='';
-  if(cross && cross.y>0){
-    mark=`<line x1="${X(cross.y)}" x2="${X(cross.y)}" y1="${T}" y2="${Y(0)}" stroke="#12a37a" stroke-dasharray="4,3"/>`+
-      `<circle cx="${X(cross.y)}" cy="${Y(asset)}" r="6" fill="#fff" stroke="#12a37a" stroke-width="3"/>`;
-  }
-  const grace=S.G?`<rect x="${L}" y="${T}" width="${X(S.G/12)-L}" height="${H-T-B}" fill="rgba(255,200,69,.14)"/><text x="${L+6}" y="${T+14}" font-size="12" fill="#b88400">寬限期</text>`:'';
-  const body=grace+`<polygon points="${X(0)},${Y(0)} ${path} ${X(years)},${Y(0)}" fill="rgba(16,34,63,.10)"/>`+
-    `<polyline points="${path}" fill="none" stroke="#10223f" stroke-width="3" stroke-linejoin="round"/>`+
-    `<line x1="${X(0)}" x2="${X(years)}" y1="${Y(asset)}" y2="${Y(asset)}" stroke="#12a37a" stroke-width="3"/>`+mark;
-  const render=i=>{
-    let tip='';
-    if(i){ const p=pts[i]; tip=`<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${Y(0)}" stroke="#10223f" stroke-opacity=".25"/>`+
-      `<circle cx="${X(i)}" cy="${Y(p.bal)}" r="5" fill="#10223f"/>`+
-      tipBox(X(i),Math.min(Y(p.bal),Y(asset)),[`第 ${i} 年底`,`剩下貸款 ${wan(p.bal)}`,`投入資金 ${wan(asset)}`]); }
-    svg.innerHTML=base+body+tip;
-  };
-  render(null);
-  svg.onpointermove=e=>{ const r=svg.getBoundingClientRect(); const x=(e.clientX-r.left)*W/r.width; render(Math.min(years,Math.max(1,Math.round((x-L)/((W-L-R)/years))))); };
-  svg.onclick=svg.onpointermove; svg.onpointerleave=()=>render(null);
-  $('cb-say').innerHTML = !cross ? `到期前，投入資金都比剩下的貸款少。`
-    : cross.y===0 ? `一開始，投入資金就比貸款多。`
-    : `<b>第 ${cross.y} 年起</b>，你手上的投入資金（${wan(asset)}）就超過剩下的貸款。`;
-}
-
 function buildDetail(){
   if(!S) return;
   const {P,r,rIn,BUF,years,m,G,gPay,pay,inv,invested,reserve,y,res,div,self,gSelf,LEVp,LR,levAmt,levCost,totalInv,gross}=S;
@@ -556,7 +479,7 @@ function buildDetail(){
     <li class="tot"><span>這筆錢一直在你手上，不拿去配息、也不用來付貸款</span><b>${wan(reserve)}</b></li>`;
   }
 
-  const {yrs,pts}=schedule();
+  const {yrs}=schedule();
   let tPay=0,tInt=0,tDiv=0;
   const nf=v=>`<span class="n-f">${fmt(v)}</span><span class="n-w">${(Math.round(v/1e3)/10).toLocaleString('zh-TW')}</span>`;   // 手機改用「萬」
   const yb=$('y-body');
@@ -576,7 +499,6 @@ function buildDetail(){
     <li class="tot"><span>${tSelf>0?'自己總共付':'配息付完還多出'}</span><b>${wan(Math.abs(tSelf))}</b></li>
     <li><span>貸款繳完時，投入資金${res>0?'（含保留資金）':''}${levAmt>0?'＋槓桿部位':''}</span><b>約 ${wan(invested+reserve+levAmt)}（以市值不變估算）</b></li>
     ${levAmt>0?`<li><span>　其中槓桿借款仍要還</span><b class="r">${wan(levAmt)}</b></li>`:''}`;
-  drawB(pts,years);
 }
 
 function openDetail(){ if(!S){ $('loan').focus(); return; } $('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); }
