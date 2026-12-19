@@ -491,7 +491,7 @@ function buildDetail(){
   if(!longT){ yb.classList.remove('collapsed'); ym.hidden=true; }
   else { if(buildDetail._open!==true) yb.classList.add('collapsed'); ym.hidden=false;
     const open=!yb.classList.contains('collapsed'); ym.textContent=open?'收起，只看前 10 年':`顯示全部 ${yrs.length} 年`; ym.setAttribute('aria-expanded',String(open)); }
-  $('y-foot').innerHTML=`<td>合計</td><td>${nf(tPay)}</td><td>${nf(tInt)}</td><td class="g">${nf(tDiv)}</td><td>${tSelf>0?nf(tSelf):'+'+nf(-tSelf)}</td><td class="rvc">${wan(reserve)}</td><td>—</td>`;
+  $('y-foot').innerHTML=`<td>${yrs.length} 年合計</td><td>${nf(tPay)}</td><td>${nf(tInt)}</td><td class="g">${nf(tDiv)}</td><td>${tSelf>0?nf(tSelf):'+'+nf(-tSelf)}</td><td class="rvc">${wan(reserve)}</td><td>—</td>`;
   $('t-list').innerHTML=`
     <li><span>${years} 年貸款總共繳</span><b>${wan(tPay)}</b></li>
     <li><span>　其中利息</span><b class="r">${wan(tInt)}</b></li>
