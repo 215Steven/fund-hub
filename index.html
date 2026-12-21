@@ -1394,6 +1394,8 @@ body.member header .tag{font-size:11.5px}
 table.favt th.srt{cursor:pointer;user-select:none}
 table.favt th.srt i{font-style:normal;font-size:11.5px;opacity:.9}
 table.favt th.srt:hover{background:#28497a}
+/* 多了「比較」欄，桌機把險種標籤改成可換行，整張表仍不用橫向捲動 */
+@media (min-width:1024px){table.favt td:nth-child(2){white-space:normal;width:100px;max-width:110px;line-height:1.9}table.favt th:nth-child(2){width:100px}}
 .fh-cmp{font:inherit;font-size:12px;line-height:1.4;padding:5px 10px;min-height:30px;border-radius:6px;
   border:1px solid #c3d8f5;background:#fff;color:#2657a0;cursor:pointer;white-space:nowrap}
 .fh-cmp.on{background:#2657a0;color:#fff;border-color:#2657a0}
