@@ -123,13 +123,16 @@ th{position:sticky;top:0;background:var(--bg);font-size:.82rem;color:var(--muted
 th:first-child,td:first-child{text-align:left}
 tbody tr:last-child td{border-bottom:0}
 tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
-.tbl.no-rv .rvc{display:none}
-.mstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:22px}
-.mstrip>div{padding:12px 14px;border-left:1px solid var(--line)}
-.mstrip>div:first-child{border-left:0}
+.mstrip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mstrip>div{background:#fff;padding:12px 14px}
 .mstrip small{display:block;font-size:.8rem;color:var(--muted);line-height:1.4}
 .mstrip b{display:block;font-size:1.15rem;font-weight:800;margin-top:2px;white-space:nowrap}
-.mstrip .hl{background:var(--bg)}
+.mstrip .tot{grid-column:1/-1;background:var(--bg);display:flex;justify-content:space-between;align-items:center}
+.mstrip .tot small{font-size:.9rem;color:var(--ink);font-weight:700}
+.mstrip .tot b{font-size:1.3rem;margin:0}
+.m-note{list-style:none;margin:10px 0 22px;padding:0;font-size:.84rem;color:var(--muted);line-height:1.7}
+.m-note li::before{content:'・'}
+.tbl-unit2{font-size:.78rem;color:var(--muted);margin:-4px 0 6px}
 .n-w{display:none}
 .tbl-unit{display:none;font-size:.78rem;color:var(--muted);margin:-4px 0 6px}
 .calc-list li{flex-wrap:wrap}
@@ -195,12 +198,8 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
 @media(max-width:640px){
   .tbl th:first-child,.tbl td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 var(--line)}
   .tbl thead th:first-child,.tbl tfoot td:first-child{background:var(--bg)}
-  .tbl .rvc{display:none}
-  .mstrip{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .mstrip>div:nth-child(3){border-left:0}
-  .mstrip>div:nth-child(n+3){border-top:1px solid var(--line)}
   .tbl table{font-size:.84rem}
-  .n-f{display:none}.n-w{display:inline}.yr{display:none}.tbl-unit{display:block}
+  .n-f{display:none}.n-w{display:inline}.yr{display:none}.tbl-unit{display:block}.tbl-unit2{display:none}
   th,td{padding:9px 5px}
   .sh-top{padding:14px 16px}.sh-body{padding:14px 16px 28px}
 }
@@ -318,20 +317,17 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
     <div class="sh-body">
       <div class="sec">每月一覽</div>
       <div class="mstrip" id="m-strip"></div>
+      <ul class="m-note" id="m-note"></ul>
       <div class="sec">逐年明細</div>
-      <p class="tbl-unit">每年金額，單位：萬元</p>
+      <p class="tbl-unit">單位：萬元</p><p class="tbl-unit2">單位：元</p>
       <div class="tbl" id="y-tbl">
         <table>
-          <thead><tr><th>年份</th><th><span class="yr">貸款</span>本金</th><th><span class="yr">貸款</span>利息</th><th>配息<span class="yr">（年）</span></th><th>自己付<span class="yr">（年）</span></th><th class="rvc">保留資金</th><th><span class="yr">貸款</span>餘額</th></tr></thead>
+          <thead><tr><th>年份</th><th><span class="yr">貸款</span>本金</th><th><span class="yr">貸款</span>利息</th><th>配息</th><th>自己付</th><th><span class="yr">貸款</span>餘額</th></tr></thead>
           <tbody id="y-body"></tbody>
           <tfoot><tr id="y-foot"></tr></tfoot>
         </table>
       </div>
-      <div class="sec">每月怎麼算</div>
-      <ul class="calc-list" id="m-list"></ul>
-      <div class="sec">全期合計</div>
-      <ul class="calc-list" id="t-list"></ul>
-      <p class="sh-note">利息與本金依本利攤還逐月計算。保留資金是另外留著的錢，不拿去配息，也不用來付貸款。配息假設每年不變；實際會隨市場變動。</p>
+      <p class="sh-note">本金與利息依本利攤還逐月計算。配息假設每年不變，實際會隨市場變動。</p>
     </div>
   </div>
 </section>
@@ -461,48 +457,29 @@ function schedule(){
 
 function buildDetail(){
   if(!S) return;
-  const {P,r,rIn,BUF,years,m,G,gPay,pay,inv,invested,reserve,y,res,div,self,gSelf,LEVp,LR,levAmt,levCost,totalInv,gross}=S;
-  const firstInt=P*m;
-  const gRow = G ? `<li><span>寬限期（前 ${G} 個月）每月只繳利息</span><b>${fmt(gPay)} 元</b></li>
-    <li><span>　寬限期內${gSelf>0?'每月自己付':'每月多出'}</span><b class="${gSelf>0?'':'g'}">${fmt(Math.abs(gSelf))} 元</b></li>` : '';
-  $('m-list').innerHTML=`
-    <li><span>計算利率</span><b>${BUF?`${r.toFixed(2)}%（${rIn}%＋0.5%）`:`${rIn}%`}</b></li>
-    ${G?`<li><span>寬限期（前 ${G} 個月）只繳利息</span><b>${fmt(gPay)} 元</b></li>
-    <li><span>　寬限期內${gSelf>0?'自己付':'每月多出'}</span><b class="${gSelf>0?'':'g'}">${fmt(Math.abs(gSelf))} 元</b></li>`:''}
-    <li><span>${G?'寬限期後每月貸款':'每月貸款'}</span><b>${fmt(pay)} 元</b></li>
-    ${G?'':`<li><span>　首月利息／本金</span><b>${fmt(firstInt)}／${fmt(pay-firstInt)}</b></li>`}
-    ${reserve>0?`<li><span>保留資金（${Math.round(res*10)/10}%，不投入）</span><b>${wan(reserve)}</b></li>`:''}
-    <li><span>拿去配息</span><b>${wan(invested)}</b></li>
-    ${levAmt>0?`<li><span>槓桿借入（${LEVp}%）</span><b>${wan(levAmt)}</b></li>`:''}
-    <li><span>每月配息（${y}%）</span><b class="g">− ${fmt(gross)} 元</b></li>
-    ${levAmt>0?`<li><span>槓桿利息（${LR}%）</span><b class="r">＋ ${fmt(levCost)} 元</b></li>`:''}
-    <li><span>打平所需配息率</span><b>${$('r-be').textContent}</b></li>
-    <li class="tot"><span>${G?'寬限期後':''}${self>0?'每月自己付':'每月多出'}</span><b class="${self>0?'':'g'}">${fmt(Math.abs(self))} 元</b></li>`;
-
-  const hasRv=reserve>0;
-  $('y-tbl').classList.toggle('no-rv',!hasRv);
-
+  const {P,r,rIn,BUF,years,G,gPay,pay,inv,invested,reserve,y,div,self,gSelf,LEVp,levAmt,levCost}=S;
   $('m-strip').innerHTML=`
     <div><small>貸款金額</small><b>${wan(P)}</b></div>
+    <div><small>投入資金</small><b>${wan(inv)}</b></div>
     <div><small>每月還款${G?'（寬限後）':''}</small><b>${fmt(pay)} 元</b></div>
-    <div><small>每月配息${levAmt>0?'（扣槓桿利息）':''}</small><b class="g">${fmt(div)} 元</b></div>
-    <div class="hl"><small>${self>0?'每月自己付':'每月多出'}</small><b class="${self>0?'':'g'}">${fmt(Math.abs(self))} 元</b></div>`;
+    <div><small>每月配息</small><b class="g">${fmt(div)} 元</b></div>
+    <div class="tot"><small>${G?'寬限後':''}${self>0?'每月自己付':'每月多出'}</small><b class="${self>0?'':'g'}">${fmt(Math.abs(self))} 元</b></div>`;
+  $('m-note').innerHTML=[
+    `貸款利率以 ${r.toFixed(2)}% 計算${BUF?`（${rIn}% ＋ 升息緩衝 0.5%）`:''}`,
+    reserve>0 ? `保留資金 ${wan(reserve)} 不投入，實際拿去配息 ${wan(invested)}，年化 ${y}%` : `投入資金全部拿去配息，年化 ${y}%`,
+    levAmt>0 ? `另借槓桿 ${wan(levAmt)} 一起配息，每月配息已扣掉槓桿利息 ${fmt(levCost)} 元` : '',
+    G ? `前 ${G} 個月寬限期只繳利息 ${fmt(gPay)} 元，${gSelf>0?`每月自己付 ${fmt(gSelf)} 元`:`每月還多出 ${fmt(-gSelf)} 元`}` : '',
+    `配息率要 ${$('r-be').textContent} 才能全額付清貸款`
+  ].filter(Boolean).map(t=>`<li>${t}</li>`).join('');
 
   const {yrs}=schedule();
   let tPay=0,tInt=0,tDiv=0;
   const nf=v=>`<span class="n-f">${fmt(v)}</span><span class="n-w">${(Math.round(v/1e3)/10).toLocaleString('zh-TW')}</span>`;   // 手機改用「萬」
   $('y-body').innerHTML=yrs.map(r=>{ tPay+=r.yp; tInt+=r.yi; tDiv+=r.yd;
     const tag=r.grace==='all'?'（寬限）':r.grace==='part'?'（部分寬限）':'';
-    return `<tr><td>第 ${r.yr} 年${tag}</td><td>${nf(r.yp-r.yi)}</td><td>${nf(r.yi)}</td><td class="g">${nf(r.yd)}</td><td class="${r.ys>0?'':'g'}">${r.ys>0?nf(r.ys):'+'+nf(-r.ys)}</td><td class="rvc">${wan(reserve)}</td><td>${r.bal<1?'已還清':`<span class="n-f">${wan(r.bal)}</span><span class="n-w">${(Math.round(r.bal/1e3)/10).toLocaleString('zh-TW')}</span>`}</td></tr>`; }).join('');
+    return `<tr><td>第 ${r.yr} 年${tag}</td><td>${nf(r.yp-r.yi)}</td><td>${nf(r.yi)}</td><td class="g">${nf(r.yd)}</td><td class="${r.ys>0?'':'g'}">${r.ys>0?nf(r.ys):'+'+nf(-r.ys)}</td><td>${r.bal<1?'已還清':nf(r.bal)}</td></tr>`; }).join('');
   const tSelf=tPay-tDiv;
-  $('y-foot').innerHTML=`<td>${yrs.length} 年合計</td><td>${nf(tPay-tInt)}</td><td>${nf(tInt)}</td><td class="g">${nf(tDiv)}</td><td>${tSelf>0?nf(tSelf):'+'+nf(-tSelf)}</td><td class="rvc">${wan(reserve)}</td><td>—</td>`;
-  $('t-list').innerHTML=`
-    <li><span>${years} 年貸款總共繳</span><b>${wan(tPay)}</b></li>
-    <li><span>　其中利息</span><b class="r">${wan(tInt)}</b></li>
-    <li><span>${years} 年配息合計${levAmt>0?'（已扣槓桿利息）':''}</span><b class="g">${wan(tDiv)}</b></li>
-    <li class="tot"><span>${tSelf>0?'自己總共付':'配息付完還多出'}</span><b>${wan(Math.abs(tSelf))}</b></li>
-    <li><span>貸款繳完時，投入資金${res>0?'（含保留資金）':''}${levAmt>0?'＋槓桿部位':''}</span><b>約 ${wan(invested+reserve+levAmt)}（以市值不變估算）</b></li>
-    ${levAmt>0?`<li><span>　其中槓桿借款仍要還</span><b class="r">${wan(levAmt)}</b></li>`:''}`;
+  $('y-foot').innerHTML=`<td>${yrs.length} 年合計</td><td>${nf(tPay-tInt)}</td><td>${nf(tInt)}</td><td class="g">${nf(tDiv)}</td><td>${tSelf>0?nf(tSelf):'+'+nf(-tSelf)}</td><td>—</td>`;
 }
 
 function openDetail(){ if(!S){ $('loan').focus(); return; } $('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); }
