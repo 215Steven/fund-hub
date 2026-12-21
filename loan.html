@@ -62,7 +62,7 @@ label{display:block;font-weight:600;font-size:.9rem;color:var(--muted);margin-bo
 .alegend{display:flex;justify-content:space-between;gap:10px;font-size:.84rem;color:var(--muted);margin-top:6px}
 .alegend b{color:var(--ink)}
 .alegend span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--div)}
-.alegend .r::before{background:#c3cddd}
+.alegend .rv::before{background:#c3cddd}
 .arow{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-top:12px}
 .al-l{font-weight:700;font-size:.92rem}.al-l small{margin-left:6px;font-weight:500;color:var(--muted);font-size:.8rem}
 .arow .quick{margin-top:0}
@@ -276,7 +276,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
           <div class="full"><label for="inv">投入資金</label><div class="in"><input id="inv" inputmode="decimal" enterkeyhint="next" value="700"><span>萬</span></div></div>
           <div class="full alloc">
             <div class="abar" aria-hidden="true"><i id="ab-div"></i><i id="ab-rv"></i></div>
-            <div class="alegend"><span class="d">拿去配息 <b id="al-div">—</b></span><span class="r">保留資金 <b id="al-rv">—</b></span></div>
+            <div class="alegend"><span class="d">拿去配息 <b id="al-div">—</b></span><span class="rv">保留 <b id="al-rv">—</b></span></div>
             <div class="arow"><span class="al-l">保留資金<small>救急＋手續費，不投入</small></span>
               <div class="quick" role="group" aria-label="保留資金比例"><button type="button" data-rp="0">不留</button><button type="button" data-rp="10">10%</button><button type="button" data-rp="20" class="on">20%</button><button type="button" id="rp-custom">自訂</button></div></div>
             <div id="resv-box" hidden><div class="in"><input id="resv" inputmode="decimal" value="" aria-label="保留資金金額（萬）"><span>萬</span></div></div>
