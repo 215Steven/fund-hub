@@ -72,9 +72,6 @@ label{display:block;font-weight:600;font-size:.9rem;color:var(--muted);margin-bo
 .in.bad{border-color:#dc2626;background:#fef2f2}
 .sl.yl{background:linear-gradient(90deg,var(--line) 0 75%,#fecaca 75% 100%)}
 .ticks .hot{color:#b91c1c;font-weight:700}
-.y-more{display:block;width:100%;margin:10px 0 22px;font:700 .9rem var(--sans);border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:10px;cursor:pointer;min-height:44px}
-.y-more:hover{border-color:var(--ink)}
-#y-body.collapsed tr:nth-child(n+11){display:none}
 .bar{display:flex;height:18px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.12);margin:18px 0 8px}
 .bar i{height:100%;transition:width .4s ease}
 .lg{display:flex;justify-content:space-between;font-size:.86rem;color:#c3cddd}
@@ -127,6 +124,12 @@ th:first-child,td:first-child{text-align:left}
 tbody tr:last-child td{border-bottom:0}
 tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
 .tbl.no-rv .rvc{display:none}
+.mstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:22px}
+.mstrip>div{padding:12px 14px;border-left:1px solid var(--line)}
+.mstrip>div:first-child{border-left:0}
+.mstrip small{display:block;font-size:.8rem;color:var(--muted);line-height:1.4}
+.mstrip b{display:block;font-size:1.15rem;font-weight:800;margin-top:2px;white-space:nowrap}
+.mstrip .hl{background:var(--bg)}
 .n-w{display:none}
 .tbl-unit{display:none;font-size:.78rem;color:var(--muted);margin:-4px 0 6px}
 .calc-list li{flex-wrap:wrap}
@@ -192,7 +195,10 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
 @media(max-width:640px){
   .tbl th:first-child,.tbl td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 var(--line)}
   .tbl thead th:first-child,.tbl tfoot td:first-child{background:var(--bg)}
-  .tbl th:nth-child(3),.tbl td:nth-child(3),.tbl .rvc{display:none}
+  .tbl .rvc{display:none}
+  .mstrip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mstrip>div:nth-child(3){border-left:0}
+  .mstrip>div:nth-child(n+3){border-top:1px solid var(--line)}
   .tbl table{font-size:.84rem}
   .n-f{display:none}.n-w{display:inline}.yr{display:none}.tbl-unit{display:block}
   th,td{padding:9px 7px}
@@ -309,16 +315,17 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
         <button class="ex-btn" type="button" id="ex-pdf">存成 PDF</button>
       </div></div>
     <div class="sh-body">
+      <div class="sec">每月一覽</div>
+      <div class="mstrip" id="m-strip"></div>
       <div class="sec">逐年明細</div>
       <p class="tbl-unit">每年金額，單位：萬元</p>
       <div class="tbl" id="y-tbl">
         <table>
-          <thead><tr><th>年份</th><th>貸款<span class="yr">（年）</span></th><th>其中利息</th><th>配息<span class="yr">（年）</span></th><th>自己付<span class="yr">（年）</span></th><th class="rvc">保留資金</th><th>貸款餘額</th></tr></thead>
+          <thead><tr><th>年份</th><th><span class="yr">貸款</span>本金</th><th><span class="yr">貸款</span>利息</th><th>配息<span class="yr">（年）</span></th><th>自己付<span class="yr">（年）</span></th><th class="rvc">保留資金</th><th>貸款餘額</th></tr></thead>
           <tbody id="y-body"></tbody>
           <tfoot><tr id="y-foot"></tr></tfoot>
         </table>
       </div>
-      <button type="button" class="y-more" id="y-more" hidden aria-controls="y-body"></button>
       <div class="sec">每月怎麼算</div>
       <ul class="calc-list" id="m-list"></ul>
       <div class="sec">全期合計</div>
@@ -474,19 +481,20 @@ function buildDetail(){
   const hasRv=reserve>0;
   $('y-tbl').classList.toggle('no-rv',!hasRv);
 
+  $('m-strip').innerHTML=`
+    <div><small>貸款金額</small><b>${wan(P)}</b></div>
+    <div><small>每月還款${G?'（寬限後）':''}</small><b>${fmt(pay)} 元</b></div>
+    <div><small>每月配息${levAmt>0?'（扣槓桿利息）':''}</small><b class="g">${fmt(div)} 元</b></div>
+    <div class="hl"><small>${self>0?'每月自己付':'每月多出'}</small><b class="${self>0?'':'g'}">${fmt(Math.abs(self))} 元</b></div>`;
+
   const {yrs}=schedule();
   let tPay=0,tInt=0,tDiv=0;
   const nf=v=>`<span class="n-f">${fmt(v)}</span><span class="n-w">${(Math.round(v/1e3)/10).toLocaleString('zh-TW')}</span>`;   // 手機改用「萬」
-  const yb=$('y-body');
   $('y-body').innerHTML=yrs.map(r=>{ tPay+=r.yp; tInt+=r.yi; tDiv+=r.yd;
     const tag=r.grace==='all'?'（寬限）':r.grace==='part'?'（部分寬限）':'';
-    return `<tr><td>第 ${r.yr} 年${tag}</td><td>${nf(r.yp)}</td><td>${nf(r.yi)}</td><td class="g">${nf(r.yd)}</td><td class="${r.ys>0?'':'g'}">${r.ys>0?nf(r.ys):'+'+nf(-r.ys)}</td><td class="rvc">${wan(reserve)}</td><td>${r.bal<1?'已還清':wan(r.bal)}</td></tr>`; }).join('');
+    return `<tr><td>第 ${r.yr} 年${tag}</td><td>${nf(r.yp-r.yi)}</td><td>${nf(r.yi)}</td><td class="g">${nf(r.yd)}</td><td class="${r.ys>0?'':'g'}">${r.ys>0?nf(r.ys):'+'+nf(-r.ys)}</td><td class="rvc">${wan(reserve)}</td><td>${r.bal<1?'已還清':wan(r.bal)}</td></tr>`; }).join('');
   const tSelf=tPay-tDiv;
-  const ym=$('y-more'), longT=yrs.length>10;
-  if(!longT){ yb.classList.remove('collapsed'); ym.hidden=true; }
-  else { if(buildDetail._open!==true) yb.classList.add('collapsed'); ym.hidden=false;
-    const open=!yb.classList.contains('collapsed'); ym.textContent=open?'收起，只看前 10 年':`顯示全部 ${yrs.length} 年`; ym.setAttribute('aria-expanded',String(open)); }
-  $('y-foot').innerHTML=`<td>${yrs.length} 年合計</td><td>${nf(tPay)}</td><td>${nf(tInt)}</td><td class="g">${nf(tDiv)}</td><td>${tSelf>0?nf(tSelf):'+'+nf(-tSelf)}</td><td class="rvc">${wan(reserve)}</td><td>—</td>`;
+  $('y-foot').innerHTML=`<td>${yrs.length} 年合計</td><td>${nf(tPay-tInt)}</td><td>${nf(tInt)}</td><td class="g">${nf(tDiv)}</td><td>${tSelf>0?nf(tSelf):'+'+nf(-tSelf)}</td><td class="rvc">${wan(reserve)}</td><td>—</td>`;
   $('t-list').innerHTML=`
     <li><span>${years} 年貸款總共繳</span><b>${wan(tPay)}</b></li>
     <li><span>　其中利息</span><b class="r">${wan(tInt)}</b></li>
@@ -499,7 +507,6 @@ function buildDetail(){
 function openDetail(){ if(!S){ $('loan').focus(); return; } $('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); }
 let rzT; addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ if(S) buildDetail(); },150); });
 $('open-detail').addEventListener('click',openDetail);
-$('y-more').addEventListener('click',()=>{ const yb=$('y-body'); buildDetail._open=yb.classList.contains('collapsed'); yb.classList.toggle('collapsed',!buildDetail._open); buildDetail(); });
 $('open-detail-2').addEventListener('click',()=>{ if(inDetail){ document.querySelector('.layout').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); } else openDetail(); });
 
 /* 保留資金：手動輸入金額就不再跟著投入資金變動 */
@@ -591,8 +598,7 @@ function buildPrintArea(){
     <table class="pa-in"><tbody>${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table>`;
   const body=document.querySelector('#detail .sh-body').cloneNode(true);
   body.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
-  body.querySelectorAll('.hint2,.y-more').forEach(e=>e.remove());
-  body.querySelectorAll('.collapsed').forEach(e=>e.classList.remove('collapsed'));
+  body.querySelectorAll('.hint2').forEach(e=>e.remove());
   const foot=`<p class="pa-foot">本試算以輸入的利率、配息率不變估算，ETF 市值與配息會變動，非收益保證，不構成投資建議。借錢投資有本金虧損風險。<br>fund.oosayhi.com/loan</p>`;
   const pa=$('print-area'); pa.innerHTML=head; pa.appendChild(body); pa.insertAdjacentHTML('beforeend',foot);
   return pa;
