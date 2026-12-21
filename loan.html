@@ -166,7 +166,8 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
 .graceline{margin-top:12px;background:rgba(255,200,69,.12);border:1px solid rgba(255,200,69,.35);border-radius:12px;padding:10px 12px;font-size:.9rem;color:#f4e3b0;line-height:1.6}
 .graceline b{color:#fff}
 .buf{display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600;color:var(--ink);margin-top:10px;cursor:pointer;min-height:44px}
-.buf-r{margin-top:2px;font-size:.84rem}
+.buf-r{margin-top:2px;font-size:.84rem;flex-wrap:wrap}
+.bh{margin-left:auto;font-weight:500;color:var(--muted)}
 .buf input{width:20px;height:20px;accent-color:var(--div)}
 .lev-h{display:flex;justify-content:space-between;align-items:baseline}
 .lev-h output{font-weight:800;font-size:1.2rem}
@@ -273,8 +274,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
             <div class="quick" aria-label="常用年期"><button type="button" data-set="term:7">7</button><button type="button" data-set="term:10">10</button><button type="button" data-set="term:20">20</button><button type="button" data-set="term:30">30</button></div>
             <div class="warn" id="t-warn"></div></div>
           <div class="full"><label for="rate">貸款年利率</label><div class="in"><input id="rate" inputmode="decimal" enterkeyhint="next" value="2.9"><span>%</span></div>
-            <label class="buf buf-r"><input type="checkbox" id="buf" checked> 利率 +0.5%，預留升息</label>
-            <div class="hint" id="rate-hint">以 3.40% 計算</div></div>
+            <label class="buf buf-r"><input type="checkbox" id="buf" checked> 利率 +0.5% 預留升息<span class="bh" id="rate-hint">以 3.40% 計算</span></label></div>
 
           <div class="full grp grp2">投入</div>
           <div class="full"><label for="inv">投入資金</label><div class="in"><input id="inv" inputmode="decimal" enterkeyhint="next" value="700"><span>萬</span></div></div>
@@ -383,7 +383,7 @@ function tween(el,to){
 }
 function run(){
   const rIn=num('rate'), BUF=$('buf').checked?0.5:0, r=rIn+BUF;
-  $('rate-hint').textContent = BUF ? `以 ${r.toFixed(2)}% 計算（${rIn}% ＋ 0.5%）` : `以 ${rIn}% 計算`;
+  $('rate-hint').textContent = `以 ${r.toFixed(2)}% 計算`;
   const P=num('loan')*1e4, yIn=num('term'), years=Math.min(yIn,40), n=years*12;
   $('t-warn').textContent = yIn>40 ? '本利攤還最長 40 年，已用 40 年計算' : '';
   const yRaw=num('yield'), y=Math.min(yRaw,20), inv=num('inv')*1e4, RON=$('resv-on').checked;
@@ -490,16 +490,15 @@ function buildDetail(){
   const {P,r,rIn,BUF,years,G,gPay,pay,inv,invested,reserve,y,div,self,gSelf,LEVp,levAmt,levCost}=S;
   $('m-strip').innerHTML=`
     <div><small>貸款金額</small><b>${wan(P)}</b></div>
-    <div><small>投入資金</small><b>${wan(inv)}</b>${reserve>0?`<small class="sub">配息 ${wan(invested)}／保留 ${wan(reserve)}</small>`:''}</div>
+    <div><small>投入資金</small><b>${wan(inv)}</b>${reserve>0?`<small class="sub">含保留 ${wan(reserve)}</small>`:''}</div>
     <div><small>每月還款${G?'（寬限後）':''}</small><b>${fmt(pay)} 元</b></div>
     <div><small>每月配息</small><b class="g">${fmt(div)} 元</b></div>
     <div class="tot"><small>${G?'寬限後':''}${self>0?'每月自己付':'每月多出'}</small><b class="${self>0?'':'g'}">${fmt(Math.abs(self))} 元</b></div>`;
   $('m-note').innerHTML=[
-    `利率以 ${r.toFixed(2)}% 計算${BUF?`（${rIn}% ＋ 升息緩衝 0.5%）`:''}`,
-    reserve>0 ? `保留 ${wan(reserve)}，配息以 ${wan(invested)} × 年化 ${y}% 計算` : `配息以 ${wan(invested)} × 年化 ${y}% 計算`,
+    `利率 ${r.toFixed(2)}%${BUF?'（含升息緩衝 0.5%）':''}・配息以 ${wan(invested)} × ${y}% 計算`,
     levAmt>0 ? `另借槓桿 ${wan(levAmt)} 一起配息，每月配息已扣掉槓桿利息 ${fmt(levCost)} 元` : '',
     G ? `前 ${G} 個月寬限期只繳利息 ${fmt(gPay)} 元，${gSelf>0?`每月自己付 ${fmt(gSelf)} 元`:`每月還多出 ${fmt(-gSelf)} 元`}` : '',
-    `配息率達 ${$('r-be').textContent}，配息才付得完每月還款`
+    `配息率達 ${$('r-be').textContent} 才付得完每月還款`
   ].filter(Boolean).map(t=>`<li>${t}</li>`).join('');
 
   const {yrs}=schedule();
