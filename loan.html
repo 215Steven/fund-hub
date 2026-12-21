@@ -487,16 +487,18 @@ function schedule(){
 
 function buildDetail(){
   if(!S) return;
-  const {P,r,rIn,BUF,years,G,gPay,pay,inv,invested,reserve,y,div,self,gSelf,LEVp,levAmt,levCost}=S;
+  const {P,r,rIn,BUF,years,G,gPay,pay,inv,invested,reserve,y,div,self,gSelf,LEVp,LR,levAmt,levCost,gross}=S;
   $('m-strip').innerHTML=`
     <div><small>貸款金額</small><b>${wan(P)}</b></div>
     <div><small>投入資金</small><b>${wan(inv)}</b>${reserve>0?`<small class="sub">含保留 ${wan(reserve)}</small>`:''}</div>
+    ${levAmt>0?`<div><small>槓桿借款</small><b>${wan(levAmt)}</b><small class="sub">投入資金 ${LEVp}%・利率 ${LR}%</small></div>
+    <div><small>槓桿利息（每月）</small><b class="r">${fmt(levCost)} 元</b><small class="sub">貸款還完後，本金仍要另外還</small></div>`:''}
     <div><small>每月還款${G?'（寬限後）':''}</small><b>${fmt(pay)} 元</b></div>
-    <div><small>每月配息</small><b class="g">${fmt(div)} 元</b></div>
+    <div><small>每月配息</small><b class="g">${fmt(levAmt>0?gross:div)} 元</b>${levAmt>0?`<small class="sub">含槓桿部位 ${wan(levAmt)}</small>`:''}</div>
     <div class="tot"><small>${G?'寬限後':''}${self>0?'每月自己付':'每月多出'}</small><b class="${self>0?'':'g'}">${fmt(Math.abs(self))} 元</b></div>`;
   $('m-note').innerHTML=[
-    `利率 ${r.toFixed(2)}%${BUF?'（含升息緩衝 0.5%）':''}・配息以 ${wan(invested)} × ${y}% 計算`,
-    levAmt>0 ? `另借槓桿 ${wan(levAmt)} 一起配息，每月配息已扣掉槓桿利息 ${fmt(levCost)} 元` : '',
+    `利率 ${r.toFixed(2)}%${BUF?'（含升息緩衝 0.5%）':''}・配息以 ${wan(invested+levAmt)}${levAmt>0?`（含槓桿 ${wan(levAmt)}）`:''} × ${y}% 計算`,
+    levAmt>0 ? `每月自己付 = 還款 − 配息 ＋ 槓桿利息；逐年表的配息已扣槓桿利息` : '',
     G ? `前 ${G} 個月寬限期只繳利息 ${fmt(gPay)} 元，${gSelf>0?`每月自己付 ${fmt(gSelf)} 元`:`每月還多出 ${fmt(-gSelf)} 元`}` : '',
     `配息率達 ${$('r-be').textContent} 才付得完每月還款`
   ].filter(Boolean).map(t=>`<li>${t}</li>`).join('');
