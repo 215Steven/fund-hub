@@ -201,7 +201,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
   .mstrip>div:nth-child(n+3){border-top:1px solid var(--line)}
   .tbl table{font-size:.84rem}
   .n-f{display:none}.n-w{display:inline}.yr{display:none}.tbl-unit{display:block}
-  th,td{padding:9px 7px}
+  th,td{padding:9px 5px}
   .sh-top{padding:14px 16px}.sh-body{padding:14px 16px 28px}
 }
 @media(orientation:landscape) and (max-height:500px){
@@ -321,7 +321,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
       <p class="tbl-unit">每年金額，單位：萬元</p>
       <div class="tbl" id="y-tbl">
         <table>
-          <thead><tr><th>年份</th><th><span class="yr">貸款</span>本金</th><th><span class="yr">貸款</span>利息</th><th>配息<span class="yr">（年）</span></th><th>自己付<span class="yr">（年）</span></th><th class="rvc">保留資金</th><th>貸款餘額</th></tr></thead>
+          <thead><tr><th>年份</th><th><span class="yr">貸款</span>本金</th><th><span class="yr">貸款</span>利息</th><th>配息<span class="yr">（年）</span></th><th>自己付<span class="yr">（年）</span></th><th class="rvc">保留資金</th><th><span class="yr">貸款</span>餘額</th></tr></thead>
           <tbody id="y-body"></tbody>
           <tfoot><tr id="y-foot"></tr></tfoot>
         </table>
@@ -492,7 +492,7 @@ function buildDetail(){
   const nf=v=>`<span class="n-f">${fmt(v)}</span><span class="n-w">${(Math.round(v/1e3)/10).toLocaleString('zh-TW')}</span>`;   // 手機改用「萬」
   $('y-body').innerHTML=yrs.map(r=>{ tPay+=r.yp; tInt+=r.yi; tDiv+=r.yd;
     const tag=r.grace==='all'?'（寬限）':r.grace==='part'?'（部分寬限）':'';
-    return `<tr><td>第 ${r.yr} 年${tag}</td><td>${nf(r.yp-r.yi)}</td><td>${nf(r.yi)}</td><td class="g">${nf(r.yd)}</td><td class="${r.ys>0?'':'g'}">${r.ys>0?nf(r.ys):'+'+nf(-r.ys)}</td><td class="rvc">${wan(reserve)}</td><td>${r.bal<1?'已還清':wan(r.bal)}</td></tr>`; }).join('');
+    return `<tr><td>第 ${r.yr} 年${tag}</td><td>${nf(r.yp-r.yi)}</td><td>${nf(r.yi)}</td><td class="g">${nf(r.yd)}</td><td class="${r.ys>0?'':'g'}">${r.ys>0?nf(r.ys):'+'+nf(-r.ys)}</td><td class="rvc">${wan(reserve)}</td><td>${r.bal<1?'已還清':`<span class="n-f">${wan(r.bal)}</span><span class="n-w">${(Math.round(r.bal/1e3)/10).toLocaleString('zh-TW')}</span>`}</td></tr>`; }).join('');
   const tSelf=tPay-tDiv;
   $('y-foot').innerHTML=`<td>${yrs.length} 年合計</td><td>${nf(tPay-tInt)}</td><td>${nf(tInt)}</td><td class="g">${nf(tDiv)}</td><td>${tSelf>0?nf(tSelf):'+'+nf(-tSelf)}</td><td class="rvc">${wan(reserve)}</td><td>—</td>`;
   $('t-list').innerHTML=`
