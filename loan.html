@@ -390,7 +390,7 @@ function run(){
   const yw=$('y-warn'), yDanger=yRaw>15;
   yw.classList.toggle('danger',yDanger);
   $('r-warn').hidden=!yDanger; document.querySelector('.res').classList.toggle('risky',yDanger); document.querySelector('.dock').classList.toggle('risky',yDanger);
-  yw.textContent = yDanger ? `危險：配息率超過 15%，多半配到本金，可能隨時調降，本金也可能大幅虧損，不宜用來規劃還款${yRaw>20?'（以 20% 計算）':''}`
+  yw.textContent = yDanger ? `危險：配息率超過 15%，多半配到本金，可能隨時調降配息${yRaw>20?'（以 20% 計算）':''}`
     : yRaw>10 ? '配息率偏高，實際可能更低，建議保守估算' : '';
   $('resv-box').hidden=!(RON && RP==null);
   if(RON && RP!=null) $('resv').value = inv>0 ? Math.round(inv*RP/100/1e3)/10 : 0;
