@@ -47,7 +47,6 @@ label{display:block;font-weight:600;font-size:.9rem;color:var(--muted);margin-bo
 .in:focus-within{border-color:var(--div);background:#fff}
 .in input{flex:1;min-width:0;border:0;background:transparent;font:700 1.3rem var(--sans);color:var(--ink);padding:12px 0;outline:none}
 .in span{color:var(--muted);font-weight:600;margin-left:6px;white-space:nowrap}
-.rv-t{margin-top:0;margin-bottom:6px}
 .grp{font-size:.82rem;font-weight:800;color:var(--muted);letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:-4px}
 .grp2{margin-top:10px}
 .form-foot{display:flex;justify-content:flex-end;margin-top:-4px}
@@ -56,7 +55,19 @@ label{display:block;font-weight:600;font-size:.9rem;color:var(--muted);margin-bo
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .quick button.on{border-color:var(--div);color:var(--div-deep);background:#fff}
 #resv-box[hidden]{display:none}
-.lb-s{display:inline;margin-left:8px;color:var(--muted);font-weight:500;font-size:.8rem}
+.alloc{margin-top:-6px}
+.abar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}
+.abar i{display:block;height:100%;transition:width .2s ease}
+#ab-div{background:var(--div)}#ab-rv{background:#c3cddd}
+.alegend{display:flex;justify-content:space-between;gap:10px;font-size:.84rem;color:var(--muted);margin-top:6px}
+.alegend b{color:var(--ink)}
+.alegend span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--div)}
+.alegend .r::before{background:#c3cddd}
+.arow{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin-top:12px}
+.al-l{font-weight:700;font-size:.92rem}.al-l small{margin-left:6px;font-weight:500;color:var(--muted);font-size:.8rem}
+.arow .quick{margin-top:0}
+.quick button.on{border-color:var(--div);color:var(--div-deep);background:#fff;font-weight:700}
+#resv-box{margin-top:8px}
 .quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .quick button{font:600 .82rem var(--sans);border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:5px 10px;cursor:pointer;min-height:32px}
 .quick button:hover{border-color:var(--div);color:var(--div-deep)}
@@ -126,6 +137,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
 .mstrip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .mstrip>div{background:#fff;padding:12px 14px}
 .mstrip small{display:block;font-size:.8rem;color:var(--muted);line-height:1.4}
+.mstrip small.sub{margin-top:2px;font-size:.78rem}
 .mstrip b{display:block;font-size:1.15rem;font-weight:800;margin-top:2px;white-space:nowrap}
 .mstrip .tot{grid-column:1/-1;background:var(--bg);display:flex;justify-content:space-between;align-items:center}
 .mstrip .tot small{font-size:.9rem;color:var(--ink);font-weight:700}
@@ -262,15 +274,18 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
 
           <div class="full grp grp2">投入</div>
           <div class="full"><label for="inv">投入資金</label><div class="in"><input id="inv" inputmode="decimal" enterkeyhint="next" value="700"><span>萬</span></div></div>
+          <div class="full alloc">
+            <div class="abar" aria-hidden="true"><i id="ab-div"></i><i id="ab-rv"></i></div>
+            <div class="alegend"><span class="d">拿去配息 <b id="al-div">—</b></span><span class="r">保留資金 <b id="al-rv">—</b></span></div>
+            <div class="arow"><span class="al-l">保留資金<small>救急＋手續費，不投入</small></span>
+              <div class="quick" role="group" aria-label="保留資金比例"><button type="button" data-rp="0">不留</button><button type="button" data-rp="10">10%</button><button type="button" data-rp="20" class="on">20%</button><button type="button" id="rp-custom">自訂</button></div></div>
+            <div id="resv-box" hidden><div class="in"><input id="resv" inputmode="decimal" value="" aria-label="保留資金金額（萬）"><span>萬</span></div></div>
+            <input type="checkbox" id="resv-on" checked hidden>
+            <div class="hint" id="r-hint" hidden></div></div>
           <div class="full"><div class="lev-h"><label for="yield">年化配息率</label><span class="yv"><input id="yield" inputmode="decimal" enterkeyhint="done" value="8" aria-label="年化配息率數值">%</span></div>
             <input type="range" class="sl yl" id="yield-r" min="0" max="20" step="0.1" value="8" aria-label="年化配息率拉桿（%）">
             <div class="ticks" aria-hidden="true"><span>0</span><span>5</span><span>10</span><span class="hot">15</span><span class="hot">20%</span></div>
             <div class="warn" id="y-warn"></div></div>
-          <div class="full"><label class="buf rv-t"><input type="checkbox" id="resv-on" checked> 保留資金<small class="lb-s">救急＋手續費，含在投入資金裡</small></label>
-            <div id="resv-box"><div class="in"><input id="resv" inputmode="decimal" value="" aria-label="保留資金金額（萬）"><span>萬</span></div>
-              <div class="quick" aria-label="依投入資金快速帶入"><button type="button" data-rp="10">10%</button><button type="button" data-rp="20" class="on">20%</button></div></div>
-            <div class="hint" id="resv-hint">—</div></div>
-          <div class="full"><div class="hint" id="r-hint">—</div></div>
           <div class="full form-foot"><button type="button" class="link-btn" id="reset">恢復預設值</button></div>
         </div>
       </form>
@@ -364,9 +379,10 @@ function run(){
   $('r-warn').hidden=!yDanger; document.querySelector('.res').classList.toggle('risky',yDanger); document.querySelector('.dock').classList.toggle('risky',yDanger);
   yw.textContent = yDanger ? `危險：配息率超過 15%，配息很可能來自本金，隨時會被調降，本金也可能大幅虧損，不適合拿來規劃還貸款${yRaw>20?'（最高以 20% 計算）':''}`
     : yRaw>10 ? '配息率偏高，實際配息可能更低，請保守看待' : '';
-  $('resv-box').hidden=!RON;
+  $('resv-box').hidden=!(RON && RP==null);
   if(RON && RP!=null) $('resv').value = inv>0 ? Math.round(inv*RP/100/1e3)/10 : 0;
-  document.querySelectorAll('[data-rp]').forEach(b=>b.classList.toggle('on',RP!=null && +b.dataset.rp===RP));
+  document.querySelectorAll('[data-rp]').forEach(b=>b.classList.toggle('on', RON ? (RP!=null && +b.dataset.rp===RP) : +b.dataset.rp===0));
+  $('rp-custom').classList.toggle('on', RON && RP==null);
   const resAmt = RON ? Math.min(inv,(num('resv')||0)*1e4) : 0;   // 保留資金含在投入資金裡
   const res = inv>0 ? resAmt/inv*100 : 0;
   [['loan',P>0],['term',n>0]].forEach(([id,ok])=>{ const box=$(id).closest('.in'); box.classList.toggle('bad',!ok); $(id).setAttribute('aria-invalid',String(!ok)); });
@@ -400,10 +416,10 @@ function run(){
   const pct=Math.min(100, pay>0?div/pay*100:0);
   S={P,r,rIn,BUF,years,n,m,G,gPay,pay,inv,invested,reserve,y,res,div,self,gSelf,LEVp,LR,levAmt,levCost,totalInv,gross};
 
-  $('r-hint').textContent = (reserve>0 ? `實際拿去配息 ${wan(invested)}（投入資金 ${wan(inv)} − 保留資金 ${wan(reserve)}）` : `實際拿去配息 ${wan(invested)}`)
-    + (inv>P ? `。投入資金比貸款多 ${wan(inv-P)}，多出的部分是自有資金` : '');
-  $('resv-hint').hidden = reserve>0;
-  $('resv-hint').textContent = '未保留：投入資金全部拿去配息';
+  const aP=inv>0?invested/inv*100:100;
+  $('ab-div').style.width=aP+'%'; $('ab-rv').style.width=(100-aP)+'%';
+  $('al-div').textContent=wan(invested); $('al-rv').textContent=reserve>0?wan(reserve):'不留';
+  $('r-hint').hidden=!(inv>P); $('r-hint').textContent = inv>P ? `投入資金比貸款多 ${wan(inv-P)}，多出的部分是自有資金` : '';
   $('r-pay').textContent=fmt(pay)+' 元';
   $('r-div').textContent=fmt(div)+' 元';
   $('r-pct').textContent=Math.round(pct)+'%';
@@ -460,7 +476,7 @@ function buildDetail(){
   const {P,r,rIn,BUF,years,G,gPay,pay,inv,invested,reserve,y,div,self,gSelf,LEVp,levAmt,levCost}=S;
   $('m-strip').innerHTML=`
     <div><small>貸款金額</small><b>${wan(P)}</b></div>
-    <div><small>投入資金</small><b>${wan(inv)}</b></div>
+    <div><small>投入資金</small><b>${wan(inv)}</b>${reserve>0?`<small class="sub">配息 ${wan(invested)}／保留 ${wan(reserve)}</small>`:''}</div>
     <div><small>每月還款${G?'（寬限後）':''}</small><b>${fmt(pay)} 元</b></div>
     <div><small>每月配息</small><b class="g">${fmt(div)} 元</b></div>
     <div class="tot"><small>${G?'寬限後':''}${self>0?'每月自己付':'每月多出'}</small><b class="${self>0?'':'g'}">${fmt(Math.abs(self))} 元</b></div>`;
@@ -507,8 +523,9 @@ document.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()
   const [id,v]=b.dataset.set.split(':'); $(id).value=v; if(pairs[id]) $(pairs[id]).value=v; run();
 }));
 document.querySelectorAll('[data-rp]').forEach(b=>b.addEventListener('click',()=>{
-  RP=+b.dataset.rp; run();
+  const p=+b.dataset.rp; $('resv-on').checked = p>0; RP = p>0 ? p : 20; run();
 }));
+$('rp-custom').addEventListener('click',()=>{ $('resv-on').checked=true; RP=null; run(); $('resv').focus(); });
 document.querySelectorAll('[data-cut]').forEach(b=>b.addEventListener('click',()=>{
   CUT=+b.dataset.cut; document.querySelectorAll('[data-cut]').forEach(x=>x.classList.toggle('on',x===b)); run();
 }));
