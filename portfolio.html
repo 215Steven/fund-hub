@@ -1004,7 +1004,7 @@ table.vbct-tbl td.c { text-align: center; }
 .wr-legend i { width: 10px; height: 10px; border-radius:var(--r-2xs); display: inline-block; }
 .wr-row-dual { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; font-size: 12px; }
 .wr-track-dual { position: relative; flex: 1; height: 12px; background: #eef2f8; border-radius:var(--r-xs); }
-.wr-seg-raw { position: absolute; left: 0; top: 0; height: 100%; background: #dc2626; border-radius:var(--r-xs) 0 0 var(--r-xs); }
+.wr-seg-raw { position: absolute; left: 0; top: 0; height: 100%; background: #c47f17; border-radius:var(--r-xs) 0 0 var(--r-xs); }
 .wr-seg-raw.wr-seg-full { border-radius:var(--r-xs); }
 .wr-seg-add { position: absolute; top: 0; height: 100%; background: #2657a0; border-radius:0 var(--r-xs) var(--r-xs) 0; }
 .wr-seg-add.wr-seg-full { border-radius:var(--r-xs); }
@@ -1674,7 +1674,7 @@ table.vbct-tbl td.c { text-align: center; }
       <strong>配息率僅供參考，過去績效不代表未來，配息來源可能為本金。</strong>本工具之組合分析為使用者自訂權重之模擬計算，並非任何實際保單或投資組合之官方績效，請以各基金公司官方公告為準。
     </div>
     <hr class="vbct-notices-divider">
-    <div class="vbct-notices-legal-title">重要事項說明</div>
+    <details class="pf-fold"><summary class="vbct-notices-legal-title">重要事項說明（點開看全文）</summary>
     <ol>
       <li>
         <span class="note-num">註1</span>
@@ -1686,13 +1686,13 @@ table.vbct-tbl td.c { text-align: center; }
       </li>
       <li>
         <span class="note-num">註3</span>
-        <span>「含息（再投入）」線＝每次配息按當時淨值再投入後的累積成長。配息只精確到月份，程式假設落在當月最後一個交易日。夏普比率以無風險利率 0% 計算。</span>
+        <span>「含息（再投入）」線＝每次配息在發放日按當天淨值再投入後的累積成長；只有月份、沒有發放日的舊配息，才放在當月最後一個交易日。波動度、夏普、索提諾用含息月報酬計算，無風險利率 1%，跟富邦官網同一套算法；夏普、索提諾未年化。</span>
       </li>
       <li>
         <span class="note-num">註4</span>
         <span>明細表的「期間報酬（淨值）」只看本金漲跌、不含配息，區間跟著上方按鈕走，用來比較各檔在同一段時間的表現。</span>
       </li>
-    </ol>
+    </ol></details>
   </div>
   <!-- Footer -->
   <div class="vbct-footer">
@@ -3120,8 +3120,8 @@ function pfRenderMain() {
   var chartHtml = buildNavChartSvg(dates, navs, secondaryNavs, primaryLabel, secondaryLabel);
   var hasDivData = !!period.divByMonth;
   var divStats = hasDivData ? computeDivStats(period.divByMonth, dates[0].substring(0, 7), dates[dates.length - 1].substring(0, 7)) : { total: 0, adjCount: null, totalCount: 0 };
-  var divTotalStr = hasDivData ? divStats.total.toFixed(4) : '無';
-  var divFreqStr = hasDivData ? (divStats.totalCount > 0 ? (divStats.adjCount + ' / ' + divStats.totalCount) : '—') : '無';
+  var divTotalStr = hasDivData ? divStats.total.toFixed(4) : '—';
+  var divFreqStr = hasDivData ? (divStats.totalCount > 0 ? (divStats.adjCount + ' / ' + divStats.totalCount + ' 個月') : '—') : '—';
   var statsHtml = '<div class="bt-stats-grid">'
     + btStat('期間報酬', pctStr(stats.totalRet), stats.totalRet < 0)
     + btStat('年化報酬', pctStr(stats.cagr), stats.cagr < 0)
@@ -3131,8 +3131,8 @@ function pfRenderMain() {
     + btStat('期間最高', stats.high.toFixed(4))
     + btStat('期間最低', stats.low.toFixed(4))
     + btStat('目前指數', stats.cur.toFixed(4))
-    + btStat('期間配息合計（指數點）', divTotalStr)
-    + btStat('配息調整次數', divFreqStr)
+    + btStat('配息累計（起點 100 計）', divTotalStr)
+    + btStat('配息有變動的月數', divFreqStr)
     + '</div>';
   el.innerHTML = '<div class="bt-meta">資料區間：' + stats.startDate + ' ～ ' + stats.endDate + '　（' + stats.n + ' 個交易日；組合以上方所選期間起始日 = 100 重新依目前權重基準化呈現，本金與配息分開計算）</div>' + chartHtml + statsHtml;
   var asofEl = $('pf-asof-note');
@@ -3147,8 +3147,8 @@ function renderPfWinRateHtml(s, idxR, period) {
     var divCum = buildDivCum(slicedDiv, rawNavs.length);
     var winList = computeWinRatesDual(winDates, rawNavs, divCum);
     if (winList.length) {
-      return '<div class="bt-section-title">' + ICON.coin + ' 歷史區間回顧（不同起點、相同持有長度：紅＝淨值，藍＝加上配息後）</div>'
-        + '<div class="wr-legend"><span><i style="background:#dc2626"></i>淨值（未含息）</span><span><i style="background:#2657a0"></i>加上配息後</span></div>'
+      return '<div class="bt-section-title">' + ICON.coin + ' 歷史區間回顧（不同起點、相同持有長度，賺錢的區間佔幾成）</div>'
+        + '<div class="wr-legend"><span><i style="background:#c47f17"></i>淨值（未含息）</span><span><i style="background:#2657a0"></i>加上配息後</span></div>'
         + winList.map(function(w) {
             var addSeg = Math.max(0, w.addRate - w.rawRate);
             var rawZero = w.rawRate <= 0.05;
@@ -3157,7 +3157,7 @@ function renderPfWinRateHtml(s, idxR, period) {
             return '<div class="wr-row-dual">'
               + '<div class="wr-label">' + w.label + '</div>'
               + '<div class="wr-track-dual"><div class="wr-seg-raw' + rawFullCls + '" style="width:' + w.rawRate.toFixed(1) + '%"></div><div class="wr-seg-add' + addFullCls + '" style="left:' + w.rawRate.toFixed(1) + '%;width:' + addSeg.toFixed(1) + '%"></div></div>'
-              + '<div class="wr-pct-dual" style="white-space:nowrap;font-variant-numeric:tabular-nums">' + w.rawRate.toFixed(1) + '% → ' + w.addRate.toFixed(1) + '% <span style="color:#5f6c7e">（' + Math.round(w.addRate * w.samples / 100) + '／' + w.samples + '）</span></div>'
+              + '<div class="wr-pct-dual" style="white-space:nowrap;font-variant-numeric:tabular-nums">' + (w.rawRate >= 99.95 && w.addRate >= 99.95 ? '全部區間為正 ' : w.rawRate.toFixed(1) + '% → ' + w.addRate.toFixed(1) + '% ') + '<span style="color:#5f6c7e">（' + Math.round(w.addRate * w.samples / 100) + '／' + w.samples + '）</span></div>'
               + '</div>';
           }).join('')
         + '<div class="bt-wr-note">區間以每個交易日為起點逐日取樣，彼此大量重疊——三年資料最多只有三段互不重疊的一年，所以比例接近滿分不代表穩定。樣本少於 10 個的持有期間已隱藏。這裡用「淨值變化＋配息金額」算，不含再投資複利，會略低於上方含息線。</div>';
@@ -3276,8 +3276,8 @@ function renderPfInvestRows(rows) {
       + '<td data-label="期末淨值" class="r">' + r.endNav.toFixed(4) + '</td>'
       + '<td data-label="期間報酬（淨值）" class="r"><b class="' + retCls + '">' + pctStr(r.periodRetPct) + '</b></td>'
       + '<td data-label="期末市值" class="r">' + r.endAmt.toFixed(2) + ' 萬元</td>'
-      + '<td data-label="期間總領金額" class="r">' + (r.hasDivInPeriod ? r.divAmt.toFixed(2) + ' 萬元' : '無') + '</td>'
-      + '<td data-label="最新月領金額" class="r">' + (r.lastMonthKey ? eh(r.lastMonthKey) + '：' + r.lastMonthDivAmt.toFixed(2) + ' 萬元' : '無') + '</td>'
+      + '<td data-label="期間總領金額" class="r">' + (r.hasDivInPeriod ? r.divAmt.toFixed(2) + ' 萬元' : '—') + '</td>'
+      + '<td data-label="最新月領金額" class="r">' + (r.lastMonthKey ? eh(r.lastMonthKey) + '：' + r.lastMonthDivAmt.toFixed(2) + ' 萬元' : '—') + '</td>'
       + '<td data-label="年化配息率" class="r">' + rateCell(r.annualRate) + '</td>'
       + '</tr>';
   }).join('');
@@ -3420,13 +3420,13 @@ function pfRenderTodayDiv() {
 
   var incomeHeader = hasAmt ? '<th class="r">預估月配息金額</th>' : '';
   var trs = rows.map(function(r) {
-    var incomeCell = hasAmt ? '<td data-label="預估月配息金額" class="r">' + (r.hasDiv ? r.monthIncome.toFixed(2) + ' 萬元' : '無') + '</td>' : '';
+    var incomeCell = hasAmt ? '<td data-label="預估月配息金額" class="r">' + (r.hasDiv ? r.monthIncome.toFixed(2) + ' 萬元' : '—') + '</td>' : '';
     var monthNote = r.latestMonth ? '<span style="font-size:11.5px;color:var(--muted)">（' + r.latestMonth + '）</span>' : '';
     return '<tr class="vr">'
       + '<td data-label="基金名稱" style="max-width:200px;word-break:break-word;line-height:1.4"><span class="src-badge src-' + r.source + '">' + r.source + '</span> ' + eh(r.name) + '</td>'
       + '<td data-label="權重" class="r">' + r.wNormPct.toFixed(1) + '%</td>'
       + '<td data-label="淨值" class="r">' + (r.nav > 0 ? r.nav.toFixed(4) : '—') + '</td>'
-      + '<td data-label="最新月配息／單位" class="r">' + (r.hasDiv ? r.latestDiv.toFixed(4) + monthNote : '無配息') + '</td>'
+      + '<td data-label="最新月配息／單位" class="r">' + (r.hasDiv ? r.latestDiv.toFixed(4) + monthNote : '—') + '</td>'
       + '<td data-label="預估月配息率" class="r">' + (r.hasDiv ? '<b class="ret-pos">' + r.monthYield.toFixed(2) + '%</b>' : '—') + '</td>'
       + '<td data-label="年化配息率" class="r">' + rateCell(r.annualRate) + '</td>'
       + incomeCell
@@ -3518,7 +3518,8 @@ window.addEventListener('DOMContentLoaded', function() {
       if(row.classList.contains('mc-built')) continue;
       var tds = [];
       for(var c=0;c<row.children.length;c++){
-        if(row.children[c].tagName==='TD') tds.push(row.children[c]);
+        // hub.js 會在最前面插一格星號（td.hub-td），要跳過，否則欄位整排錯一格
+        if(row.children[c].tagName==='TD' && !row.children[c].classList.contains('hub-td')) tds.push(row.children[c]);
       }
       if(tds.length < COLS.min) continue;
       // sortBy() 讀 data-c{n} 取值，td 隱藏後仍需保留
@@ -4013,4 +4014,96 @@ window.addEventListener('DOMContentLoaded', function() {
 })();
 </script>
 <script src="/fh-stats.js"></script>
+<style id="fh-pf-ux">
+/* 明細表的險種標籤：被拉成整欄寬的長條，改回標籤大小 */
+td .src-badge{width:fit-content;max-width:100%}
+/* 長說明收成「計算說明」 */
+details.pf-fold summary{cursor:pointer;color:#2657a0;font-weight:600;list-style:revert}
+details.pf-fold summary.vbct-notices-legal-title{color:#92400e}
+details.pf-note-fold{margin-top:8px;font-size:12px;line-height:1.7;color:#5b687a}
+details.pf-note-fold summary{cursor:pointer;color:#2657a0;font-weight:600;font-size:12.5px}
+details.pf-note-fold[open] summary{margin-bottom:4px}
+/* 組合摘要列：建立器不在畫面上時，提醒目前組合狀態 */
+.pf-sumbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9997;display:none;align-items:center;gap:12px;
+  background:#1a3a5c;color:#fff;padding:8px 8px 8px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(20,45,80,.25);
+  font-size:13.5px;max-width:calc(100vw - 24px);white-space:nowrap}
+.pf-sumbar.show{display:flex}
+.pf-sumbar button{font:inherit;font-weight:700;background:#fff;color:#1a3a5c;border:0;border-radius:8px;padding:8px 12px;cursor:pointer}
+/* 手機：篩選條件收成一顆按鈕 */
+.pf-ftoggle{display:none}
+@media (max-width:767px){
+  .pf-ftoggle{display:flex;align-items:center;justify-content:space-between;width:100%;margin:0 0 10px;padding:10px 12px;min-height:44px;
+    font:inherit;font-size:13.5px;font-weight:600;color:#2657a0;background:#f7f9fc;border:1px solid #c7d7ee;border-radius:9px;cursor:pointer}
+  #pf-filters:not(.pf-fopen){display:none!important}
+}
+</style>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  /* 長說明收合 */
+  function fold() {
+    var ns = document.querySelectorAll('.pf-breakdown-note:not([data-fold]), .bt-wr-note:not([data-fold])');
+    for (var i = 0; i < ns.length; i++) {
+      var n = ns[i]; n.setAttribute('data-fold', '1');
+      if ((n.textContent || '').trim().length < 70) continue;   // 短的警示照常顯示
+      var d = document.createElement('details'); d.className = 'pf-note-fold';
+      d.innerHTML = '<summary>計算說明</summary>';
+      n.parentNode.insertBefore(d, n); d.appendChild(n);
+    }
+  }
+  /* 組合摘要列 */
+  var bar = null, builderVisible = true;
+  function builderCard() { var l = $('pf-fund-list'); return l ? l.closest('.pf-card') : null; }
+  function paintBar() {
+    var list = $('pf-fund-list'); if (!list) return;
+    var n = list.querySelectorAll('.pf-fund-row').length;
+    if (!bar) {
+      bar = document.createElement('div'); bar.className = 'pf-sumbar'; bar.setAttribute('role', 'status');
+      bar.addEventListener('click', function (e) {
+        if (!e.target.closest('button')) return;
+        var c = builderCard(); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      document.body.appendChild(bar);
+    }
+    var sum = ($('pf-weight-sum') && $('pf-weight-sum').textContent || '').replace(/^[^\d]*/, '').trim();
+    var analysis = $('pf-analysis-wrap'), inAnalysis = false;
+    if (analysis && analysis.offsetParent) {
+      var r = analysis.getBoundingClientRect(); inAnalysis = r.top < innerHeight * 0.6 && r.bottom > 0;
+    }
+    if (!n || builderVisible || inAnalysis) { bar.classList.remove('show'); return; }
+    var html = '<span>組合 ' + n + ' 檔' + (sum ? '・權重 ' + sum : '') + '</span><button type="button">前往建立 ↓</button>';
+    if (bar.innerHTML !== html) bar.innerHTML = html;
+    bar.classList.add('show');
+  }
+  function watchBuilder() {
+    var c = builderCard(); if (!c || !('IntersectionObserver' in window)) return false;
+    new IntersectionObserver(function (es) { builderVisible = es[0].isIntersecting; paintBar(); }, { threshold: 0.15 }).observe(c);
+    return true;
+  }
+  /* 手機篩選收合 */
+  function filterToggle() {
+    var f = $('pf-filters'); if (!f || $('pf-ftoggle')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'pf-ftoggle'; b.className = 'pf-ftoggle';
+    b.setAttribute('aria-controls', 'pf-filters'); b.setAttribute('aria-expanded', 'false');
+    function label() {
+      var act = 0; f.querySelectorAll('select').forEach(function (s) { if (s.selectedIndex > 0) act++; });
+      var open = f.classList.contains('pf-fopen');
+      b.innerHTML = '<span>篩選條件' + (act ? '（已套用 ' + act + ' 項）' : '') + '</span><span>' + (open ? '收起 ▴' : '展開 ▾') + '</span>';
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    b.addEventListener('click', function () { f.classList.toggle('pf-fopen'); label(); });
+    f.addEventListener('change', label);
+    f.parentNode.insertBefore(b, f); label();
+  }
+  function start() {
+    filterToggle();
+    var tries = 0, t = setInterval(function () { if (watchBuilder() || ++tries > 20) clearInterval(t); }, 300);
+    var main = document.querySelector('.vbct-main') || document.body;
+    new MutationObserver(function () { fold(); paintBar(); }).observe(main, { childList: true, subtree: true });
+    window.addEventListener('scroll', function () { if (bar) paintBar(); }, { passive: true });
+    fold();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
 </html>
