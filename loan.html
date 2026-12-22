@@ -197,9 +197,9 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
   .sl::-webkit-slider-thumb{width:30px;height:30px}
 }
 @media(max-width:420px){
-  .grid{grid-template-columns:minmax(0,1fr)}
   .wrap{padding-left:14px;padding-right:14px}
-  .grid>div:not(.full){grid-column:1/-1}
+  .grid{gap:12px}
+  .q-term{gap:4px}.q-term button{flex:1;min-width:0;padding:4px 0}
   .card{padding:18px 16px}
   .res{padding:22px 18px}
 }
@@ -231,27 +231,48 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
 .ex-btn:disabled{opacity:.6;cursor:default}
 @media(max-width:420px){.ex-btn{padding:6px 9px;font-size:.8rem}.sh-top h2{font-size:1.05rem}}
 #print-area{display:none}
-#print-area.snap{display:block;position:fixed;left:-10000px;top:0;width:760px;padding:32px;background:#fff;color:var(--ink);font-family:var(--sans)}
-.pa-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:14px}
-.pa-brand{font-size:.85rem;color:var(--muted)}
-#print-area .pa-title{font-size:1.5rem;font-weight:800}
-.pa-date{font-size:.85rem;color:var(--muted)}
-.pa-big{display:flex;justify-content:space-between;align-items:baseline;background:#f3f5ef;border-radius:12px;padding:12px 16px;margin-bottom:12px}
-.pa-big b{font-size:1.6rem}
-.pa-in{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:.95rem}
-.pa-in th{text-align:left;color:var(--muted);font-weight:600;width:9em;padding:5px 0}
-.pa-in td{text-align:left;padding:5px 0}
-#print-area .sh-body{overflow:visible!important;max-height:none!important;padding:0!important}
-#print-area .tbl{overflow:visible}
-#print-area .tbl th,#print-area .tbl td{display:table-cell!important;position:static!important;box-shadow:none!important}
+#print-area.snap{display:block;position:fixed;left:-10000px;top:0;width:760px;padding:36px;background:#fff;color:var(--ink);font-family:var(--sans)}
+#print-area{font-size:16px;line-height:1.5}
+.px-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.px-brand{font-size:.78rem;color:var(--muted);font-weight:700;letter-spacing:.08em}
+.px-title{font-size:1.5rem;font-weight:800}
+.px-date{font-size:.82rem;color:var(--muted)}
+.px-hero{background:var(--ink);color:#fff;border-radius:16px;padding:18px 22px;margin-bottom:14px}
+.px-k{font-size:.9rem;color:#c9d7e8}
+.px-big{font-size:2.6rem;font-weight:800;color:var(--you);line-height:1.15;letter-spacing:-.01em}
+.px-big.plus{color:#7ee2bd}.px-big span{font-size:1.3rem;margin-left:4px}
+.px-bar{height:10px;border-radius:5px;background:var(--you);overflow:hidden;margin:10px 0 6px}
+.px-bar i{display:block;height:100%;background:var(--div)}
+.px-lg{display:flex;justify-content:space-between;font-size:.82rem;color:#dfe8f3}
+.px-warn{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:12px;padding:8px 12px;font-weight:700;font-size:.88rem;margin-bottom:14px}
+.px-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.px-box{border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.px-box h3{font-size:.8rem;color:var(--muted);font-weight:800;letter-spacing:.08em;margin:0 0 6px}
+.px-box dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:.9rem;margin:0}
+.px-box dt{color:var(--muted)}.px-box dd{margin:0;text-align:right}
+.px-box dd small{display:block;font-size:.74rem;color:var(--muted)}
+.px-box .g{color:var(--div-deep)}
+.px-sec{font-weight:800;margin:0 0 6px}.px-sec small{font-weight:500;color:var(--muted);font-size:.76rem;margin-left:6px}
+.px-tbl{width:100%;border-collapse:collapse;font-size:.84rem;font-variant-numeric:tabular-nums}
+.px-tbl th{background:var(--ink);color:#fff;font-weight:700;padding:6px 10px;text-align:right}
+.px-tbl th:first-child{border-radius:8px 0 0 0}.px-tbl th:last-child{border-radius:0 8px 0 0}
+.px-tbl th:first-child,.px-tbl td:first-child{text-align:left}
+.px-tbl td{padding:4px 10px;text-align:right;border-bottom:1px solid var(--line)}
+.px-tbl tbody tr:nth-child(even) td{background:#f7f8f4}
+.px-tbl tfoot td{font-weight:800;border-top:2px solid var(--ink);border-bottom:0;padding-top:6px}
+.px-tbl .g{color:var(--div-deep)}
+.px-notes{list-style:none;padding:0;margin:10px 0 0;font-size:.8rem;color:var(--muted);line-height:1.6}
+.px-notes li::before{content:'・'}
+.px-foot{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:.74rem;color:var(--soft);line-height:1.6;display:flex;justify-content:space-between;gap:16px}
+.px-foot span{white-space:nowrap;font-weight:700;color:var(--ink)}
 
-.pa-foot{font-size:.78rem;color:var(--soft);margin-top:16px;line-height:1.6}
 @media print{
   @page{size:A4;margin:12mm}
   body.printing > *:not(#print-area){display:none!important}
   body.printing #print-area{display:block!important;padding:0;width:auto}
   body.printing{background:#fff}
-  .calc-list,.tbl tr{break-inside:avoid}
+  #print-area *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .px-tbl tr,.px-hero,.px-cols{break-inside:avoid}
 }
 </style>
 <style id="fh-a11y">a:focus-visible,button:focus-visible,summary:focus-visible,select:focus-visible,[tabindex]:focus-visible,[role="button"]:focus-visible{outline:2px solid #2657a0!important;outline-offset:2px!important}input:focus-visible,textarea:focus-visible{outline:2px solid #2657a0!important;outline-offset:1px!important}h1.vcct-title,h1.vbct-title,h1.und-title{margin:0}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
@@ -271,7 +292,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
           <div class="full grp">貸款</div>
           <div><label for="loan">貸款金額</label><div class="in"><input id="loan" inputmode="decimal" enterkeyhint="next" value="1,000"><span>萬</span></div></div>
           <div><label for="term">貸款年期</label><div class="in"><input id="term" inputmode="numeric" enterkeyhint="next" value="20"><span>年</span></div>
-            <div class="quick" aria-label="常用年期"><button type="button" data-set="term:7">7</button><button type="button" data-set="term:10">10</button><button type="button" data-set="term:20">20</button><button type="button" data-set="term:30">30</button></div>
+            <div class="quick q-term" aria-label="常用年期"><button type="button" data-set="term:7">7</button><button type="button" data-set="term:10">10</button><button type="button" data-set="term:20">20</button><button type="button" data-set="term:30">30</button></div>
             <div class="warn" id="t-warn"></div></div>
           <div class="full"><label for="rate">貸款年利率</label><div class="in"><input id="rate" inputmode="decimal" enterkeyhint="next" value="2.9"><span>%</span></div>
             <label class="buf buf-r"><input type="checkbox" id="buf" checked> 利率 +0.5% 預留升息<span class="bh" id="rate-hint">以 3.40% 計算</span></label></div>
@@ -594,23 +615,44 @@ addEventListener('scroll',syncDock,{passive:true}); addEventListener('resize',sy
 <script>
 /* ── 明細輸出：PDF（列印）與圖片 ── */
 function buildPrintArea(){
-  const s=S, d=new Date();
-  const fmtD=new Intl.DateTimeFormat('zh-TW',{year:'numeric',month:'long',day:'numeric'}).format(d);
-  const rows=[
-    ['貸款金額', wan(s.P)], ['年利率', s.BUF?`${s.rIn}%（另加 0.5% 升息緩衝，以 ${s.r.toFixed(2)}% 計算）`:`${s.rIn}%`],
-    ['年期', s.years+' 年'+(s.G?`（寬限期 ${s.G} 個月）`:'')], ['投入資金', wan(s.inv)],
-    ['年化配息率', s.y+'%'], ['保留資金', wan(s.reserve)+'（約投入資金的 '+(Math.round(s.res*10)/10)+'%）'],
-    ...(s.levAmt>0?[['槓桿', `投入資金的 ${s.LEVp}%（借款利率 ${s.LR}%）`]]:[])
-  ];
-  const head=`<div class="pa-head"><div><div class="pa-brand">基金小工具・配息繳貸款試算</div><div class="pa-title">試算明細</div></div><div class="pa-date">${fmtD}</div></div>
-    <div class="pa-big"><span>${$('r-k').textContent}</span><b>${$('r-big').textContent}</b></div>
-    ${document.querySelector('.res').classList.contains('risky')?`<div class="res-warn" style="margin:-4px 0 12px">${$('r-warn').textContent}</div>`:''}
-    <table class="pa-in"><tbody>${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody></table>`;
-  const body=document.querySelector('#detail .sh-body').cloneNode(true);
-  body.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
-  body.querySelectorAll('.hint2').forEach(e=>e.remove());
-  const foot=`<p class="pa-foot">本試算以輸入的利率、配息率不變估算，ETF 市值與配息會變動，非收益保證，不構成投資建議。借錢投資有本金虧損風險。<br>fund.oosayhi.com/loan</p>`;
-  const pa=$('print-area'); pa.innerHTML=head; pa.appendChild(body); pa.insertAdjacentHTML('beforeend',foot);
+  const s=S, fmtD=new Intl.DateTimeFormat('zh-TW',{year:'numeric',month:'long',day:'numeric'}).format(new Date());
+  const w1=v=>(Math.round(v/1e3)/10).toLocaleString('zh-TW');
+  const risky=document.querySelector('.res').classList.contains('risky');
+  const pct=Math.round(Math.min(100, s.pay>0 ? Math.max(0,s.div)/s.pay*100 : 0));
+  const {yrs}=schedule(); let tPay=0,tInt=0,tDiv=0;
+  const rows=yrs.map(r=>{ tPay+=r.yp; tInt+=r.yi; tDiv+=r.yd;
+    return `<tr><td>第 ${r.yr} 年${r.grace==='all'?'（寬限）':r.grace==='part'?'（部分寬限）':''}</td><td>${w1(r.yp-r.yi)}</td><td>${w1(r.yi)}</td><td class="g">${w1(r.yd)}</td><td>${r.ys>0?w1(r.ys):'+'+w1(-r.ys)}</td><td>${r.bal<1?'0':w1(r.bal)}</td></tr>`; }).join('');
+  const tSelf=tPay-tDiv;
+  const pa=$('print-area');
+  pa.innerHTML=`
+  <div class="px-top"><div><div class="px-brand">基金小工具</div><div class="px-title">配息繳貸款試算</div></div><div class="px-date">${fmtD}</div></div>
+  <div class="px-hero">
+    <div class="px-k">${$('r-k').textContent}</div>
+    <div class="px-big${s.self>0?'':' plus'}">${fmt(Math.abs(s.self))}<span>元</span></div>
+    <div class="px-bar"><i style="width:${pct}%"></i></div>
+    <div class="px-lg"><span>配息付 ${pct}%・${fmt(s.div)} 元</span><span>自己付 ${100-pct}%</span></div>
+  </div>
+  ${risky?`<div class="px-warn">${$('r-warn').textContent}</div>`:''}
+  <div class="px-cols">
+    <div class="px-box"><h3>貸款</h3><dl>
+      <dt>貸款金額</dt><dd>${wan(s.P)}</dd>
+      <dt>年利率</dt><dd>${s.r.toFixed(2)}%${s.BUF?`<small>${s.rIn}% ＋ 升息緩衝 0.5%</small>`:''}</dd>
+      <dt>年期</dt><dd>${s.years} 年${s.G?`<small>寬限 ${s.G} 個月</small>`:''}</dd>
+      <dt>每月還款</dt><dd><b>${fmt(s.pay)} 元</b>${s.G?'<small>寬限期後</small>':''}</dd>
+    </dl></div>
+    <div class="px-box"><h3>投入</h3><dl>
+      <dt>投入資金</dt><dd>${wan(s.inv)}${s.reserve>0?`<small>含保留 ${wan(s.reserve)}</small>`:''}</dd>
+      <dt>年化配息率</dt><dd>${s.y}%</dd>
+      ${s.levAmt>0?`<dt>槓桿借款</dt><dd>${wan(s.levAmt)}<small>利率 ${s.LR}%・每月利息 ${fmt(s.levCost)} 元</small></dd>`:''}
+      <dt>每月配息</dt><dd><b class="g">${fmt(s.levAmt>0?s.gross:s.div)} 元</b></dd>
+    </dl></div>
+  </div>
+  <div class="px-sec">逐年明細<small>單位：萬元</small></div>
+  <table class="px-tbl"><thead><tr><th>年份</th><th>貸款本金</th><th>貸款利息</th><th>配息</th><th>自己付</th><th>貸款餘額</th></tr></thead>
+    <tbody>${rows}</tbody>
+    <tfoot><tr><td>${yrs.length} 年合計</td><td>${w1(tPay-tInt)}</td><td>${w1(tInt)}</td><td class="g">${w1(tDiv)}</td><td>${tSelf>0?w1(tSelf):'+'+w1(-tSelf)}</td><td></td></tr></tfoot></table>
+  <ul class="px-notes">${$('m-note').innerHTML}</ul>
+  <p class="px-foot">本試算以利率、配息率不變估算；配息與市值會變動，未計稅費，非收益保證，不構成投資建議。借錢投資有本金虧損風險。<span>fund.oosayhi.com/loan</span></p>`;
   return pa;
 }
 $('ex-pdf').addEventListener('click',()=>{
