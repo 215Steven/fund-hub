@@ -150,6 +150,11 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
 .m-note li::before{content:'・'}
 .tbl-unit2{font-size:.78rem;color:var(--muted);margin:-4px 0 6px}
 .n-w{display:none}
+.tbl td.cum{font-weight:700}
+.tbl tr.ms td{background:#eefaf5;border-bottom:0}
+.tbl tr.ms-note td{background:#eefaf5;color:var(--div-deep);font-size:.8rem;font-weight:700;text-align:left;padding:0 12px 8px;white-space:normal}
+.px-tbl tr.ms td{background:#eefaf5!important;border-bottom:0}
+.px-tbl tr.ms-note td{background:#eefaf5!important;color:var(--div-deep);font-size:.76rem;font-weight:700;text-align:left;padding:0 10px 5px}
 .tbl-unit{display:none;font-size:.78rem;color:var(--muted);margin:-4px 0 6px}
 .calc-list li{flex-wrap:wrap}
 .calc-list li b{margin-left:auto;text-align:right}
@@ -216,6 +221,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
   .tbl th:first-child,.tbl td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 var(--line)}
   .tbl thead th:first-child,.tbl tfoot td:first-child{background:var(--bg)}
   .tbl table{font-size:.84rem}
+  .tbl th:nth-child(2),.tbl td:nth-child(2){display:none}
   .n-f{display:none}.n-w{display:inline}.yr{display:none}.tbl-unit{display:block}.tbl-unit2{display:none}
   th,td{padding:9px 5px}
   .sh-top{padding:14px 16px}.sh-body{padding:14px 16px 28px}
@@ -370,7 +376,7 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
       <p class="tbl-unit">每年金額，單位：萬元</p><p class="tbl-unit2">每年金額，單位：元</p>
       <div class="tbl" id="y-tbl">
         <table>
-          <thead><tr><th>年份</th><th>還款</th><th>配息</th><th>自己付</th><th>本金餘額</th></tr></thead>
+          <thead><tr><th>年份</th><th>還款</th><th>配息</th><th>自己付</th><th>累計<span class="yr">自己付</span></th><th>本金餘額</th></tr></thead>
           <tbody id="y-body"></tbody>
           <tfoot><tr id="y-foot"></tr></tfoot>
         </table>
@@ -495,6 +501,14 @@ function run(){
   cancelAnimationFrame(run._raf); run._raf=requestAnimationFrame(buildDetail);
 }
 
+/* 逐年里程碑：投入資金超過剩下的貸款、貸款剩不到一半、還清 */
+function milestones(yrs,P,inv){
+  const m={}, add=(y,t)=>{ if(y) (m[y]=m[y]||[]).push(t); };
+  add(inv<P ? (yrs.find(r=>r.bal<=inv)||{}).yr : 0, '投入資金開始超過剩下的貸款');
+  add((yrs.find(r=>r.bal<=P/2)||{}).yr, '貸款剩不到一半');
+  add((yrs.find(r=>r.bal<1)||{}).yr, '貸款還清');
+  return m;
+}
 function schedule(){
   const {P,years,m,G,gPay,pay,div}=S;
   let bal=P, cumDiv=0, cumSelf=0;
@@ -536,9 +550,12 @@ function buildDetail(){
   const {yrs}=schedule();
   let tPay=0,tInt=0,tDiv=0;
   const nf=v=>`<span class="n-f">${fmt(v)}</span><span class="n-w">${(Math.round(v/1e3)/10).toLocaleString('zh-TW')}</span>`;   // 手機改用「萬」
-  $('y-body').innerHTML=yrs.map(r=>{ tPay+=r.yp; tInt+=r.yi; tDiv+=r.yd;
+  const ms=milestones(yrs,P,inv); let cum=0;
+  $('y-body').innerHTML=yrs.map(r=>{ tPay+=r.yp; tInt+=r.yi; tDiv+=r.yd; cum+=r.ys;
     const tag=r.grace==='all'?'（寬限）':r.grace==='part'?'（部分寬限）':'';
-    return `<tr><td>第 ${r.yr} 年${tag}</td><td>${nf(r.yp)}</td><td class="g">${nf(r.yd)}</td><td class="${r.ys>0?'':'g'}">${r.ys>0?nf(r.ys):'+'+nf(-r.ys)}</td><td>${r.bal<1?'已還清':nf(r.bal)}</td></tr>`; }).join('');
+    const hit=ms[r.yr];
+    return `<tr${hit?' class="ms"':''}><td>第 ${r.yr} 年${tag}</td><td>${nf(r.yp)}</td><td class="g">${nf(r.yd)}</td><td class="${r.ys>0?'':'g'}">${r.ys>0?nf(r.ys):'+'+nf(-r.ys)}</td><td class="cum">${cum>0?nf(cum):'+'+nf(-cum)}</td><td>${r.bal<1?'已還清':nf(r.bal)}</td></tr>`
+      + (hit?`<tr class="ms-note"><td colspan="6">↑ 第 ${r.yr} 年：${hit.join('、')}</td></tr>`:''); }).join('');
   const tSelf=tPay-tDiv;
   $('t-sec').textContent=`${yrs.length} 年總結`;
   $('t-strip').innerHTML=`
@@ -549,7 +566,7 @@ function buildDetail(){
     `貸款還完時，手上仍有投入資金約 ${wan(inv)}（以市值不變估算）`,
     levAmt>0 ? `槓桿借款 ${wan(levAmt)} 仍要另外償還` : ''
   ].filter(Boolean).map(t=>`<li>${t}</li>`).join('');
-  $('y-foot').innerHTML=`<td>${yrs.length} 年合計</td><td>${nf(tPay)}</td><td class="g">${nf(tDiv)}</td><td>${tSelf>0?nf(tSelf):'+'+nf(-tSelf)}</td><td>—</td>`;
+  $('y-foot').innerHTML=`<td>${yrs.length} 年合計</td><td>${nf(tPay)}</td><td class="g">${nf(tDiv)}</td><td>${tSelf>0?nf(tSelf):'+'+nf(-tSelf)}</td><td class="cum">—</td><td>—</td>`;
 }
 
 function openDetail(){ if(!S){ $('loan').focus(); return; } $('detail').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); }
@@ -638,8 +655,10 @@ function buildPrintArea(){
   const risky=document.querySelector('.res').classList.contains('risky');
   const pct=Math.round(Math.min(100, s.pay>0 ? Math.max(0,s.div)/s.pay*100 : 0));
   const {yrs}=schedule(); let tPay=0,tInt=0,tDiv=0;
-  const rows=yrs.map(r=>{ tPay+=r.yp; tInt+=r.yi; tDiv+=r.yd;
-    return `<tr><td>第 ${r.yr} 年${r.grace==='all'?'（寬限）':r.grace==='part'?'（部分寬限）':''}</td><td>${w1(r.yp)}</td><td class="g">${w1(r.yd)}</td><td>${r.ys>0?w1(r.ys):'+'+w1(-r.ys)}</td><td>${r.bal<1?'0':w1(r.bal)}</td></tr>`; }).join('');
+  const ms=milestones(yrs,s.P,s.inv); let cum=0;
+  const rows=yrs.map(r=>{ tPay+=r.yp; tInt+=r.yi; tDiv+=r.yd; cum+=r.ys; const hit=ms[r.yr];
+    return `<tr${hit?' class="ms"':''}><td>第 ${r.yr} 年${r.grace==='all'?'（寬限）':r.grace==='part'?'（部分寬限）':''}</td><td>${w1(r.yp)}</td><td class="g">${w1(r.yd)}</td><td>${r.ys>0?w1(r.ys):'+'+w1(-r.ys)}</td><td>${cum>0?w1(cum):'+'+w1(-cum)}</td><td>${r.bal<1?'0':w1(r.bal)}</td></tr>`
+      + (hit?`<tr class="ms-note"><td colspan="6">↑ 第 ${r.yr} 年：${hit.join('、')}</td></tr>`:''); }).join('');
   const tSelf=tPay-tDiv;
   const pa=$('print-area');
   pa.innerHTML=`
@@ -672,9 +691,9 @@ function buildPrintArea(){
   </div>
   <p class="px-after">貸款還完時，手上仍有投入資金約 ${wan(s.inv)}（以市值不變估算）${s.levAmt>0?`；槓桿借款 ${wan(s.levAmt)} 仍要另外償還`:''}</p>
   <div class="px-sec">逐年明細<small>每年金額，單位：萬元</small></div>
-  <table class="px-tbl"><thead><tr><th>年份</th><th>還款</th><th>配息</th><th>自己付</th><th>本金餘額</th></tr></thead>
+  <table class="px-tbl"><thead><tr><th>年份</th><th>還款</th><th>配息</th><th>自己付</th><th>累計自己付</th><th>本金餘額</th></tr></thead>
     <tbody>${rows}</tbody>
-    <tfoot><tr><td>${yrs.length} 年合計</td><td>${w1(tPay)}</td><td class="g">${w1(tDiv)}</td><td>${tSelf>0?w1(tSelf):'+'+w1(-tSelf)}</td><td></td></tr></tfoot></table>
+    <tfoot><tr><td>${yrs.length} 年合計</td><td>${w1(tPay)}</td><td class="g">${w1(tDiv)}</td><td>${tSelf>0?w1(tSelf):'+'+w1(-tSelf)}</td><td></td><td></td></tr></tfoot></table>
   <ul class="px-notes">${$('m-note').innerHTML}</ul>
   <p class="px-foot">本試算以利率、配息率不變估算；配息與市值會變動，未計稅費，非收益保證，不構成投資建議。借錢投資有本金虧損風險。<span>fund.oosayhi.com/loan</span></p>`;
   return pa;
