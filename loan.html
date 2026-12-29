@@ -55,6 +55,9 @@ label{display:block;font-weight:600;font-size:.9rem;color:var(--muted);margin-bo
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .quick button.on{border-color:var(--div);color:var(--div-deep);background:#fff}
 #resv-box[hidden]{display:none}
+#orig-box[hidden]{display:none}
+.buf-o{margin-top:0}
+#orig-box{margin-top:6px}
 .alloc{margin-top:-6px}
 .abar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}
 .abar i{display:block;height:100%;transition:width .2s ease}
@@ -309,6 +312,8 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
       <form class="card" onsubmit="return false" aria-label="基本資料">
         <div class="grid">
           <div class="full grp">貸款</div>
+          <div class="full"><label class="buf buf-o"><input type="checkbox" id="has-orig"> 原本有貸款，比較每月少付多少</label>
+            <div id="orig-box" hidden><label for="orig">原本每月繳</label><div class="in"><input id="orig" inputmode="numeric" enterkeyhint="next" placeholder="例如 40,000"><span>元</span></div></div></div>
           <div><label for="loan">貸款金額</label><div class="in"><input id="loan" inputmode="decimal" enterkeyhint="next" value="1,000"><span>萬</span></div></div>
           <div><label for="term">貸款年期</label><div class="in"><input id="term" inputmode="numeric" enterkeyhint="next" value="20"><span>年</span></div>
             <div class="quick q-term" aria-label="常用年期"><button type="button" data-set="term:7">7</button><button type="button" data-set="term:10">10</button><button type="button" data-set="term:20">20</button><button type="button" data-set="term:30">30</button></div>
@@ -342,7 +347,6 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
           <div class="full"><div class="lev-h"><label for="lev">槓桿</label><output id="lev-o" for="lev">不用</output></div>
             <input type="range" class="sl" id="lev" min="0" max="50" step="5" value="0" aria-valuetext="不用">
             <div class="ticks" aria-hidden="true"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50%</span></div></div>
-          <div><label for="orig">原本每月繳（選填）</label><div class="in"><input id="orig" inputmode="numeric" placeholder="例如 55,000"><span>元</span></div></div>
           <div><label for="levRate">槓桿借款利率</label><div class="in"><input id="levRate" inputmode="decimal" value="4"><span>%</span></div></div>
           <div class="full"><div class="hint" id="lev-hint">最多借投入資金的 50%，借款同樣用於配息</div><div class="warn" id="lev-warn"></div></div>
         </div>
@@ -422,11 +426,12 @@ let S=null, CUT=20, RP=20;   // RP：保留資金依投入資金的 %（手動�
 
 /* 結果數字平滑變化（減少動態時直接顯示） */
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
-function tween(el,to){
+const origVal=()=>$('has-orig').checked ? (num('orig')||0) : 0;
+function tween(el,to,pre=''){
   const from=el._v??to; el._v=to; cancelAnimationFrame(el._raf);
-  if(RM.matches||from===to||Math.abs(to-from)<1){ el.textContent=fmt(to)+' 元'; return; }
+  if(RM.matches||from===to||Math.abs(to-from)<1){ el.textContent=pre+fmt(to)+' 元'; return; }
   const t0=performance.now(), D=260;
-  const step=t=>{ const k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,3); el.textContent=fmt(from+(to-from)*e)+' 元'; if(k<1) el._raf=requestAnimationFrame(step); };
+  const step=t=>{ const k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,3); el.textContent=pre+fmt(from+(to-from)*e)+' 元'; if(k<1) el._raf=requestAnimationFrame(step); };
   el._raf=requestAnimationFrame(step);
 }
 function run(){
@@ -492,21 +497,31 @@ function run(){
       : y>=be ? `<span class="ok">┆ 打平點 ${be.toFixed(2)}%：目前已超過，配息付得完每月還款</span>` : `┆ 打平點 <b>${be.toFixed(2)}%</b>：配息率拉過這條線，配息就付得完每月還款`; }
   $('b-div').style.width=pct+'%'; $('b-you').style.width=(100-pct)+'%';
   const big=$('r-big'), lab = G ? '寬限期後，' : '';
+  const orig=origVal(), cm=$('r-cmp');
+  $('orig-box').hidden=!$('has-orig').checked;
+  if(orig>0){
+    const d=orig-Math.max(self,0);
+    $('r-k').textContent=`${lab}比原本每月 ${fmt(orig)} 元`;
+    const md=d>=0?'o+':'o-'; if(big._mode!==md) big._v=undefined; big._mode=md;
+    tween(big,Math.abs(d),d>=0?'少付 ':'多付 '); big.classList.toggle('plus',d>=0);
+    cm.hidden=false; cm.innerHTML = self>0 ? `現在每月自己付 <b>${fmt(self)} 元</b>` : `配息付完還款，每月還多出 <b>${fmt(-self)} 元</b>`;
+    $('d-k').textContent=lab+(d>=0?'每月少付':'每月多付'); $('d-v').textContent=fmt(Math.abs(d))+' 元';
+  } else {
+  cm.hidden=true; if(big._mode!=='n') big._v=undefined; big._mode='n';
   const setBig=v=>tween(big,v);
   if(self>0){ $('r-k').textContent=lab+'每月還要自己付'; setBig(self); big.classList.remove('plus');
     $('d-k').textContent=lab+'每月自己付'; $('d-v').textContent=fmt(self)+' 元'; }
   else { $('r-k').textContent=lab+'配息付完貸款，每月還多出'; setBig(-self); big.classList.add('plus');
     $('d-k').textContent=lab+'每月還多出'; $('d-v').textContent=fmt(-self)+' 元'; }
+  }
   $('r-pay-l').textContent = G ? '寬限期後每月還款' : '每月還款';
-  const orig=num('orig')||0, cm=$('r-cmp'); cm.hidden=!(orig>0);
-  if(orig>0) cm.innerHTML = cmpText(orig,self,true);
   /* 壓力測試：配息變少 */
   const sDiv=gross*(1-CUT/100)-levCost, sSelf=pay-sDiv, more=sSelf-self;
   $('st-b').innerHTML = `<span class="st-t">配息少 2 成時</span>` + (sSelf>0
       ? `每月自己付 <b>${fmt(sSelf)}</b> 元` + (more>0?`，多付 <span class="up">${fmt(more)}</span> 元`:'')
       : `仍付得完，每月多出 <b>${fmt(-sSelf)}</b> 元`)
     ;
-  $('adv-sum').textContent = [G?`寬限 ${G} 個月`:'無寬限期', LEVp?`槓桿 ${LEVp}%`:'不用槓桿', num('orig')>0?`原本月繳 ${fmt(num('orig'))}`:''].filter(Boolean).join('・');
+  $('adv-sum').textContent = [G?`寬限 ${G} 個月`:'無寬限期', LEVp?`槓桿 ${LEVp}%`:'不用槓桿', ].filter(Boolean).join('・');
   const gl=$('r-grace');
   if(G){
     gl.hidden=false;
@@ -570,7 +585,7 @@ function buildDetail(){
     <div><small>每月還款${G?'（寬限後）':''}</small><b>${fmt(pay)} 元</b></div>
     <div><small>每月配息</small><b class="g">${fmt(levAmt>0?gross:div)} 元</b>${levAmt>0?`<small class="sub">含槓桿部位 ${wan(levAmt)}</small>`:''}</div>
     <div class="tot"><small>${G?'寬限後':''}${self>0?'每月自己付':'每月多出'}</small><b class="${self>0?'':'g'}">${fmt(Math.abs(self))} 元</b></div>`;
-  const og=num('orig')||0;
+  const og=origVal();
   $('m-note').innerHTML=[
     og>0 ? `原本每月繳 ${fmt(og)} 元 → 現在每月自己付 ${fmt(Math.max(self,0))} 元，${cmpText(og,self).replace(/^比原本每月 [\d,]+ 元/,'每月')}` : '',
     `利率 ${r.toFixed(2)}%${BUF?'（含升息緩衝 0.5%）':''}・配息以 ${wan(invested+levAmt)}${levAmt>0?`（含槓桿 ${wan(levAmt)}）`:''} × ${y}% 計算`,
@@ -614,6 +629,7 @@ $('resv-on').addEventListener('change',run);
 /* 欄位與拉桿雙向同步 */
 const pairs={yield:'yield-r'};
 $('buf').addEventListener('change',run);
+$('has-orig').addEventListener('change',()=>{ run(); if($('has-orig').checked) $('orig').focus(); });
 $('lev').addEventListener('input',run);
 $('yield').addEventListener('input',()=>{ $('yield-r').value=num('yield'); run(); });
 document.querySelectorAll('.in input, #yield').forEach(i=>i.addEventListener('focus',()=>setTimeout(()=>{ try{ i.select(); }catch(e){} },0)));
@@ -639,13 +655,14 @@ const DEF={loan:'1,000',inv:'700',rate:'2.9',term:'20',yield:'8',grace:'0',levRa
 const QK={loan:'loan',inv:'inv',rate:'rate',term:'term',yield:'y',grace:'g',levRate:'lr',orig:'o'};
 function applyDefaults(){
   Object.entries(DEF).forEach(([id,v])=>$(id).value=v); $('yield-r').value=8;
-  $('buf').checked=true; $('resv-on').checked=true; RP=20; $('lev').value=0;
+  $('buf').checked=true; $('resv-on').checked=true; RP=20; $('lev').value=0; $('has-orig').checked=false;
 }
 function readURL(){
   const q=new URLSearchParams(location.search);
   Object.entries(QK).forEach(([id,k])=>{ const v=q.get(k); if(v!=null && v!=='' && !isNaN(+v)) $(id).value = (id==='loan'||id==='inv'||id==='orig') ? (+v).toLocaleString('zh-TW') : v; });
   if(q.has('y')) $('yield-r').value=Math.min(20,num('yield'));
   if(q.get('buf')==='0') $('buf').checked=false;
+  if(+q.get('o')>0) $('has-orig').checked=true;
   if(q.get('ron')==='0') $('resv-on').checked=false;
   if(q.has('rv') && !isNaN(+q.get('rv'))){ $('resv').value=q.get('rv'); RP=null; }
   else if(q.has('rp') && !isNaN(+q.get('rp'))) RP=+q.get('rp');
@@ -655,6 +672,7 @@ function stateURL(){
   const q=new URLSearchParams(location.search);   // 保留 utm 等其他參數
   [...Object.values(QK),'buf','ron','rv','rp','lev'].forEach(k=>q.delete(k));
   Object.entries(QK).forEach(([id,k])=>{ const v=String(num(id)); if(v!==String(+String(DEF[id]).replace(/,/g,''))) q.set(k,v); });
+  if(!$('has-orig').checked) q.delete('o');
   if(!$('buf').checked) q.set('buf','0');
   if(!$('resv-on').checked) q.set('ron','0');
   else if(RP==null) q.set('rv',String(num('resv')));
@@ -699,8 +717,9 @@ function buildPrintArea(){
   <div class="px-top"><div><div class="px-brand">基金小工具</div><div class="px-title">配息繳貸款試算</div></div><div class="px-date">${fmtD}</div></div>
   <div class="px-hero">
     <div class="px-k">${$('r-k').textContent}</div>
-    <div class="px-big${s.self>0?'':' plus'}">${fmt(Math.abs(s.self))}<span>元</span></div>
-    ${num('orig')>0?`<div class="px-cmp">${cmpText(num('orig'),s.self)}</div>`:''}
+    ${(()=>{ const o=origVal(); if(!(o>0)) return `<div class="px-big${s.self>0?'':' plus'}">${fmt(Math.abs(s.self))}<span>元</span></div>`;
+      const d=o-Math.max(s.self,0);
+      return `<div class="px-big${d>=0?' plus':''}">${d>=0?'少付 ':'多付 '}${fmt(Math.abs(d))}<span>元</span></div><div class="px-cmp">${s.self>0?`現在每月自己付 ${fmt(s.self)} 元`:`配息付完還款，每月還多出 ${fmt(-s.self)} 元`}</div>`; })()}
     <div class="px-bar"><i style="width:${pct}%"></i></div>
     <div class="px-lg"><span>配息付 ${pct}%・${fmt(s.div)} 元</span><span>自己付 ${100-pct}%</span></div>
   </div>
