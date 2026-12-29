@@ -267,10 +267,6 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
 .px-box dt{color:var(--muted)}.px-box dd{margin:0;text-align:right}
 .px-box dd small{display:block;font-size:.74rem;color:var(--muted)}
 .px-box .g{color:var(--div-deep)}
-.px-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.px-sum>div{background:#fff;padding:10px 14px}.px-sum .hl{background:#f7f8f4}
-.px-sum small{display:block;font-size:.76rem;color:var(--muted)}.px-sum b{font-size:1.2rem;font-weight:800}.px-sum .g{color:var(--div-deep)}
-.px-after{font-size:.82rem;color:var(--ink);margin:6px 0 16px}
 .px-sec{font-weight:800;margin:0 0 6px}
 .px-st{margin-bottom:16px}
 .px-cmp{font-size:.9rem;color:#7ee2bd;font-weight:700;margin-top:2px}.px-sec small{font-weight:500;color:var(--muted);font-size:.76rem;margin-left:6px}
@@ -381,9 +377,6 @@ tfoot td{font-weight:800;background:var(--bg);border-top:2px solid var(--line)}
         <button class="ex-btn" type="button" id="ex-pdf">存成 PDF</button>
       </div></div>
     <div class="sh-body">
-      <div class="sec" id="t-sec">20 年總結</div>
-      <div class="mstrip" id="t-strip"></div>
-      <ul class="m-note" id="t-note"></ul>
       <div class="sec">每月一覽</div>
       <div class="mstrip" id="m-strip"></div>
       <ul class="m-note" id="m-note"></ul>
@@ -606,15 +599,6 @@ function buildDetail(){
     return `<tr${hit?' class="ms"':''}><td>第 ${r.yr} 年${tag}</td><td>${nf(r.yp)}</td><td class="g">${nf(r.yd)}</td><td class="${r.ys>0?'':'g'}">${r.ys>0?nf(r.ys):'+'+nf(-r.ys)}</td><td class="cum">${cum>0?nf(cum):'+'+nf(-cum)}</td><td>${r.bal<1?'已還清':nf(r.bal)}</td></tr>`
       + (hit?`<tr class="ms-note"><td colspan="6">↑ 第 ${r.yr} 年：${hit.join('、')}</td></tr>`:''); }).join('');
   const tSelf=tPay-tDiv;
-  $('t-sec').textContent=`${yrs.length} 年總結`;
-  $('t-strip').innerHTML=`
-    <div><small>貸款總共要繳</small><b>${wan(tPay)}</b></div>
-    <div><small>配息總共付掉${levAmt>0?'（已扣槓桿利息）':''}</small><b class="g">${wan(tDiv)}</b></div>
-    <div class="tot"><small>${tSelf>0?'你自己總共付':'配息付完還多出'}</small><b class="${tSelf>0?'':'g'}">${wan(Math.abs(tSelf))}</b></div>`;
-  $('t-note').innerHTML=[
-    `貸款還完時，手上仍有投入資金約 ${wan(inv)}（以市值不變估算）`,
-    levAmt>0 ? `槓桿借款 ${wan(levAmt)} 仍要另外償還` : ''
-  ].filter(Boolean).map(t=>`<li>${t}</li>`).join('');
   $('y-foot').innerHTML=`<td>${yrs.length} 年合計</td><td>${nf(tPay)}</td><td class="g">${nf(tDiv)}</td><td>${tSelf>0?nf(tSelf):'+'+nf(-tSelf)}</td><td class="cum">—</td><td>—</td>`;
 }
 
@@ -738,12 +722,6 @@ function buildPrintArea(){
       <dt>每月配息</dt><dd><b class="g">${fmt(s.levAmt>0?s.gross:s.div)} 元</b></dd>
     </dl></div>
   </div>
-  <div class="px-sum">
-    <div><small>${yrs.length} 年貸款總共要繳</small><b>${wan(tPay)}</b></div>
-    <div><small>配息總共付掉${s.levAmt>0?'（已扣槓桿利息）':''}</small><b class="g">${wan(tDiv)}</b></div>
-    <div class="hl"><small>${tSelf>0?'你自己總共付':'配息付完還多出'}</small><b>${wan(Math.abs(tSelf))}</b></div>
-  </div>
-  <p class="px-after">貸款還完時，手上仍有投入資金約 ${wan(s.inv)}（以市值不變估算）${s.levAmt>0?`；槓桿借款 ${wan(s.levAmt)} 仍要另外償還`:''}</p>
   <div class="px-sec">壓力測試</div>
   <table class="px-tbl px-st"><thead><tr><th>情境</th><th>每月自己付</th><th>比現在</th></tr></thead><tbody>${stressRows(s).map(([k,v,d])=>`<tr><td>${k}</td><td>${v}</td><td>${d}</td></tr>`).join('')}</tbody></table>
   <div class="px-sec">逐年明細<small>每年金額，單位：萬元</small></div>
