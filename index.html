@@ -1428,6 +1428,9 @@ table.favt th.srt:hover{background:#28497a}
 .fh-cmp{font:inherit;font-size:12px;line-height:1.4;padding:5px 10px;min-height:30px;border-radius:6px;
   border:1px solid #c3d8f5;background:#fff;color:#2657a0;cursor:pointer;white-space:nowrap}
 .fh-cmp.on{background:#2657a0;color:#fff;border-color:#2657a0}
+/* 窄手機（360 以下機型）：縮欄距，讓「比較」按鈕不被切到 */
+@media (max-width:389px){table.favt th,table.favt td{padding-left:4px!important;padding-right:4px!important}table.favt .fh-cmp{padding-left:7px;padding-right:7px}}
+@media (max-width:359px){table.favt th,table.favt td{padding-left:3px!important;padding-right:3px!important}table.favt th[data-col="5"] small{display:none}}
 .fh-cmp-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9998;display:none;align-items:center;gap:10px;
   background:#1a3a5c;color:#fff;padding:8px 8px 8px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(20,45,80,.25);
   font-size:13.5px;max-width:calc(100vw - 24px);white-space:nowrap}
