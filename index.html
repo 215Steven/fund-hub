@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>基金小工具 — 富邦投資型保單配息率（非官方）</title>
-<meta name="description" content="VBCT、VCCT、UND 三張保單的標的配息率與報酬率整理，加上組合試算。非官方工具。">
+<meta name="description" content="VCCT、UOS、UOU、VBCT、UND 等 11 個險種的標的配息率與報酬率整理，加上組合試算。非官方工具。">
 <style>
   :root{
     /* 圓角與陰影只留這幾個值，不要再出現第 15 種圓角。 */
@@ -328,7 +328,7 @@
 <meta property="og:locale" content="zh_TW">
 <meta property="og:url" content="https://fund.oosayhi.com/">
 <meta property="og:title" content="基金小工具 — 富邦投資型保單配息率（非官方）">
-<meta property="og:description" content="整理富邦人壽 VBCT／VCCT／UND 三張投資型保單的標的配息率、報酬率與風險等級，並提供自訂權重的組合試算與回測。個人製作的非官方工具。">
+<meta property="og:description" content="整理富邦人壽 VCCT／UOS／UOU／VBCT／UND 等 11 個投資型險種的標的配息率、報酬率與風險等級，並提供自訂權重的組合試算與回測。個人製作的非官方工具。">
 <meta property="og:image" content="https://fund.oosayhi.com/hero.jpg">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="853">
@@ -372,7 +372,7 @@
     <p class="lead">配息率高，不代表你真的賺得多。投資不能只看配息率，還要看懂更多關鍵數據——讓數據成為判斷的幫手，不再只被漂亮的配息數字吸引。</p>
     </div>
     <aside class="hero-facts">
-      <div><b>年化配息率</b><span>近 6 個月月配平均 × 12 ÷ 當日淨值，三張保單同一套算法</span></div>
+      <div><b>年化配息率</b><span>近 6 個月月配平均 × 12 ÷ 當日淨值，各險種同一套算法</span></div>
       <div><b>一年與三年報酬率</b><span>配息之外的實際績效，和配息率擺在同一列比較</span></div>
       <div><b>風險等級與配息頻率</b><span>RR1–RR5、月配／季配／半年配，一眼分辨</span></div>
     </aside>
@@ -395,13 +395,13 @@
       <div class="nm">VCAT・VCBT・VCDT 標的也相同</div>
       <div class="acts"><a class="act" href="/vcct" data-tool="VCCT" data-blog="https://oosayhi.com/vcct/"><span class="go">配息率工具 →</span></a><a class="act pf" href="/portfolio?ins=VCCT" data-pf="VCCT"><span class="go">組合試算 →</span></a></div></div>
     <div class="card tile ins"><div class="code">VBCT</div>
-      <div class="nm">VABT・VACT・VBBT 標的也相同（皆已停售）</div>
+      <div class="nm">同 VABT・VACT・VBBT，四張皆已停售</div>
       <div class="acts"><a class="act" href="/vbct" data-tool="VBCT" data-blog="https://oosayhi.com/vbct/"><span class="go">配息率工具 →</span></a><a class="act pf" href="/portfolio?ins=VBCT" data-pf="VBCT"><span class="go">組合試算 →</span></a></div></div>
     <div class="card tile ins"><div class="code">UND</div>
       <div class="nm">年年吉祥變額萬能壽險</div>
       <div class="acts"><a class="act" href="/und" data-tool="UND" data-blog="https://oosayhi.com/und/"><span class="go">配息率工具 →</span></a><a class="act pf" href="/portfolio?ins=UND" data-pf="UND"><span class="go">組合試算 →</span></a></div></div>
     <a class="card tile wide" href="/compare" data-compare><span class="pill">新功能</span><div class="code">標的比較</div>
-      <div class="nm">挑 2～4 檔並排比較走勢、配息和風險數字，三張保單的標的都能選</div><div class="go">打開 →</div></a>
+      <div class="nm">挑 2～4 檔並排比較走勢、配息和風險數字，各險種的標的都能選</div><div class="go">打開 →</div></a>
     <a class="card tile wide" href="/loan"><span class="pill">新功能</span><div class="code">配息繳貸款試算</div>
       <div class="nm">貸款月繳 vs 每月配息，算出每月要自己付多少</div><div class="go">打開 →</div></a>
   </div>
@@ -532,7 +532,7 @@
       資料類別：Email，以及你選填或 Google 帳號上的稱呼。使用 Google 登入不會取得你的密碼。利用期間：至你要求刪除或本服務終止為止。
       利用地區與對象：僅限本服務，不提供給第三方。
       詳見<a href="/privacy" style="color:var(--blue)">隱私權政策</a>與<a href="/terms" style="color:var(--blue)">服務條款</a>。
-      不提供 Email 就無法開通無廣告版、自選清單與組合試算；三張保單的配息率清單在部落格上仍然免費，資料完全相同。
+      不提供 Email 就無法開通無廣告版、自選清單與組合試算；配息率清單在部落格上仍然免費，資料完全相同。
     </details>
   </section>
 
@@ -705,7 +705,7 @@
   
         if (!want.length) {
           if (cnt) cnt.textContent = '';
-          body.innerHTML = '<div class="fav-empty">還沒有自選標的。到任一支工具點基金名稱左邊的星號就會加入，三張保單共用同一份清單。<div class="acts"><a href="/vcct">打開 VCCT</a><a href="/vbct">打開 VBCT</a><a href="/und">打開 UND</a></div></div>';
+          body.innerHTML = '<div class="fav-empty">還沒有自選標的。到任一支工具點基金名稱左邊的星號就會加入，各險種共用同一份清單。<div class="acts"><a href="/vcct">打開 VCCT</a><a href="/vbct">打開 VBCT</a><a href="/und">打開 UND</a></div></div>';
           return;
         }
         if (cnt) cnt.textContent = want.length + ' 檔';
