@@ -8,7 +8,7 @@
  * 功能不會壞，只是不能跨裝置。
  */
 const { requireUser, emailKey } = require('./_auth');
-const { planOf } = require('./_plan');
+const { planOf, readJson } = require('./_plan');
 
 const MAX_ITEMS = 200;
 
@@ -16,16 +16,8 @@ function pathOf(email) { return 'watch/' + emailKey(email) + '.json'; }
 
 async function readList(email) {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return null;
-  const { head } = require('@vercel/blob');
-  let info;
-  try { info = await head(pathOf(email)); } catch (e) { return []; }
-  if (!info || !info.url) return [];
-  const r = await fetch(info.downloadUrl || info.url, {
-    cache: 'no-store',
-    headers: { Authorization: 'Bearer ' + process.env.BLOB_READ_WRITE_TOKEN }
-  });
-  if (!r.ok) return [];
-  const j = await r.json().catch(function () { return null; });
+  // 沒存過回空清單；讀取失敗會丟例外，不能當成空的
+  const j = await readJson(pathOf(email));
   return (j && Array.isArray(j.list)) ? j.list : [];
 }
 
@@ -84,6 +76,9 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'method' });
   } catch (e) {
     console.error('watch failed:', e && e.message);
-    return res.status(200).json({ list: [], stored: false, warn: String((e && e.message) || e).slice(0, 120) });
+    // 不能回 200 加空清單：前端會當成「沒有自選」，使用者再按一顆星就把整份蓋掉
+    return res.status(503).json({ error: 'storage_unavailable' });
   }
 };
+
+module.exports.readList = readList;

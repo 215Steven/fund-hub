@@ -33,7 +33,14 @@ module.exports = async function handler(req, res) {
     const p = await planOf(u.e, u.t);
     // 失敗不影響回應，這只是統計用
     try { await touch(u.e); } catch (e) {}
+    // 首頁帶 ?list=1，方案與自選一次拿完，不用再打一次 /api/watch（省一半讀取次數）
+    let list;
+    if (String((req.query && req.query.list) || '') === '1') {
+      try { list = await require('./watch').readList(u.e); }
+      catch (e) { console.error('me list failed:', e && e.message); list = null; }
+    }
     return res.status(200).json({
+      list: list,
       email: p.email,
       name: u.n || '',
       plan: p.plan,
@@ -47,7 +54,7 @@ module.exports = async function handler(req, res) {
     console.error('me failed:', e && e.message);
     return res.status(200).json({
       email: u.e, name: u.n || '', plan: 'trial', active: true,
-      daysLeft: null, endsAt: null, trialDays: TRIAL_DAYS, degraded: true
+      daysLeft: null, endsAt: null, trialDays: TRIAL_DAYS, degraded: true, list: null
     });
   }
 };

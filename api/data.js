@@ -9,7 +9,7 @@
  *   原本每個訪客各自跑一輪（一百多檔、每檔約 0.5 秒），首次開啟要等幾十秒；
  *   改成所有人共用 CDN 快取，每天只打富邦一次，對方負載也小很多。
  *
- * 瀏覽器：no-store。邊緣節點：Vercel-CDN-Cache-Control max-age=30, stale-while-revalidate=60
+ * 瀏覽器：no-store。邊緣節點：Vercel-CDN-Cache-Control max-age=180, stale-while-revalidate=600
  * 排程：vercel.json 的 cron 每天 UTC 06:00（台灣 14:00）預熱。
  *       排在下午是因為多數基金早上才公告當日淨值，中午跑會抓到前一天的。
  */
@@ -120,7 +120,9 @@ const CACHE = 'public, s-maxage=30, stale-while-revalidate=86400';
 // 帶 Authorization 的請求（已登入的工具頁）邊緣本來就不快取（BYPASS）。
 function setCacheHeaders(res) {
   res.setHeader('Cache-Control', 'no-store');
-  res.setHeader('Vercel-CDN-Cache-Control', 'max-age=30, stale-while-revalidate=60');
+  // 資料一天只更新幾次，邊緣多留一會兒可以少讀很多次 Blob。
+  // 「立即更新」與自動換新都帶時間戳參數，不吃這份快取。
+  res.setHeader('Vercel-CDN-Cache-Control', 'max-age=180, stale-while-revalidate=600');
 }
 
 // 手動更新：前端按「載入配息資料」會帶 force=1。
@@ -178,24 +180,15 @@ function snapPath(code) { return 'snap/' + code + '.json'; }
 async function readSnap(code) {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return null;
   try {
-    const { head } = require('@vercel/blob');
-    const info = await head(snapPath(code));
-    if (!info) return null;
-    // Blob 覆寫後網址不變，邊緣節點可能還端舊的內容出來，光靠 cache:'no-store'
-    // 擋不住（_plan.js 早就踩過這個坑）。加一個每次都不同的參數強制繞過，
-    // 否則剛寫完馬上讀會拿到舊快照，force 的 30 分鐘下限就形同虛設。
-    const raw = info.downloadUrl || info.url;
-    const url = raw + (raw.indexOf('?') >= 0 ? '&' : '?') +
-      '_cb=' + Date.now() + Math.random().toString(36).slice(2, 6);
-    const r = await fetch(url, {
-      cache: 'no-store',
-      headers: { Authorization: 'Bearer ' + process.env.BLOB_READ_WRITE_TOKEN }
-    });
-    if (!r.ok) return null;
-    const j = await r.json();
+    // get() 只算一次讀取；useCache:false 直接讀原始檔，剛寫完馬上讀也不會拿到舊快照，
+    // 否則 force 的 30 分鐘下限就形同虛設。
+    const { get } = require('@vercel/blob');
+    const r = await get(snapPath(code), { access: 'private', useCache: false });
+    if (!r || !r.stream) return null;
+    const j = await new Response(r.stream).json();
     if (!j || !j.fetchedAt || Date.now() - j.fetchedAt > SNAP_TTL) return null;
     return j;
-  } catch (e) { return null; }
+  } catch (e) { console.error('readSnap failed:', code, e && e.message); return null; }
 }
 async function saveSnap(code, payload) {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return;

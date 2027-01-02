@@ -28,12 +28,18 @@ async function fetchJson(url) {
   return await r.json();
 }
 
+/**
+ * 讀一份 JSON。檔案不存在回 null；讀取失敗（額度用完、網路錯誤）一律丟例外。
+ *
+ * 兩者不能混在一起：2027-01-02 Blob 讀取額度用完，當時失敗也回 null，
+ * 結果會員名單與自選全部顯示成空白，看起來像被刪掉。
+ * 用 get() 一次讀完（原本 head + fetch 要算兩次讀取），useCache:false 保證是最新版。
+ */
 async function readJson(path) {
-  const { head } = require('@vercel/blob');
-  try {
-    const h = await head(path);
-    return await fetchJson(h.downloadUrl || h.url);
-  } catch (e) { return null; }
+  const { get } = require('@vercel/blob');
+  const r = await get(path, { access: 'private', useCache: false });
+  if (!r || !r.stream) return null;
+  return await new Response(r.stream).json();
 }
 
 async function writeJson(path, obj) {
@@ -51,9 +57,9 @@ async function writeJson(path, obj) {
 
 /* ---------- 學員白名單 ---------- */
 
-// 快取只留 10 秒。白名單是跨 function 的共用狀態，admin 改完之後
+// 快取只留 60 秒（原本 10 秒，太短會一直重讀、吃掉 Blob 讀取額度）。白名單是跨 function 的共用狀態，admin 改完之後
 // 其他 function 的執行實例不會知道，快取太久會變成「設成學員了卻還沒開通」。
-const WL_TTL = 10000;
+const WL_TTL = 60000;
 let _wl = null, _wlAt = 0;
 
 async function whitelist(force) {
