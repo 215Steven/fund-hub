@@ -29,7 +29,7 @@ function body(daysLeft, name) {
   if (daysLeft <= 1) {
     return h +
       '<p style="font-size:15px;margin:0 0 14px">你在<b>基金配息率工具集</b>的體驗期<b>明天就到了</b>。</p>' +
-      '<p style="font-size:15px;margin:0 0 14px">到期後，三張保單的配息率清單在部落格上還是免費看得到，' +
+      '<p style="font-size:15px;margin:0 0 14px">到期後，配息率清單在部落格上還是免費看得到，' +
       '資料完全一樣；暫停的是無廣告版、自選清單與跨險種組合試算。' +
       '你存過的自選清單我們留著，不會刪。</p>';
   }
