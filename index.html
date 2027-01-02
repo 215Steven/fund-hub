@@ -626,7 +626,25 @@
         + "; Path=/; Max-Age=15552000; SameSite=Lax; Secure";
     } catch(e){}
   }
+  // 身分＋自選的短暫存，格式與 hub.js 共用
+  function meHeld(token){
+    try {
+      if (performance.getEntriesByType("navigation")[0].type === "reload") return null;
+      var m = JSON.parse(localStorage.getItem("fh-me") || "null");
+      if (!m || m.tag !== String(token).slice(-16) || !m.active || !Array.isArray(m.list)) return null;
+      var age = Date.now() - m.at;
+      return age >= 0 && age < 10 * 60000 ? m : null;
+    } catch(e){ return null; }
+  }
+  function meKeep(token, j){
+    try {
+      if (!j || j.degraded || !Array.isArray(j.list)) { localStorage.removeItem("fh-me"); return; }
+      localStorage.setItem("fh-me", JSON.stringify({ tag: String(token).slice(-16), at: Date.now(),
+        list: j.list, plan: j.plan, active: j.active, daysLeft: j.daysLeft }));
+    } catch(e){}
+  }
   function clearSession(){
+    try { localStorage.removeItem("fh-me"); } catch(e){}
     try { localStorage.removeItem(KEY); } catch(e){}
     try { document.cookie = "fh=; Path=/; Max-Age=0; SameSite=Lax; Secure"; } catch(e){}
   }
@@ -659,8 +677,12 @@
       $("h-name").textContent = (s.name ? s.name : "你好");
       retarget(true);
       // 方案與自選一次拿，少打一支 API
-      var me = fetch("/api/me?list=1", { headers: { Authorization: "Bearer " + s.token } })
-        .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      // 剛從工具頁回來就沿用 hub.js 存的那份（10 分鐘內），重新整理一定重查
+      var held = meHeld(s.token);
+      var me = held ? Promise.resolve(held) : fetch("/api/me?list=1", { headers: { Authorization: "Bearer " + s.token } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { meKeep(s.token, j); return j; })
+        .catch(function () { return null; });
       loadPlan(me);
       loadFav(s.token, me);
     } else {

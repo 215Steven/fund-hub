@@ -520,8 +520,11 @@ try {
     var cut = Date.UTC(tw.getUTCFullYear(), tw.getUTCMonth(), tw.getUTCDate(), 12, 30) - 8 * 3600000;
     return fa < cut || now - fa > 2 * 3600000;
   }
-  function ask() {
-    return fetch('/api/data?code=' + CODE + '&_cb=' + Date.now(), { cache: 'no-store' })
+  // 時間切成一格一格當參數：同一格裡不管多少人問，伺服器只讀一次，其餘吃 CDN。
+  // 平常 3 分鐘一格；等背景更新時 8 秒一格，新的一到大家一起拿到。
+  function ask(fast) {
+    var slot = fast ? 'f' + Math.floor(Date.now() / 8000) : Math.floor(Date.now() / 180000);
+    return fetch('/api/data?code=' + CODE + '&slot=' + slot, { cache: 'no-store' })
       .then(function (r) { return r.json(); });
   }
   function st4() { return document.getElementById('st4'); }
@@ -577,7 +580,7 @@ try {
       var n = 0;
       var iv = setInterval(function () {
         if (++n > 8) { clearInterval(iv); busy = false; setBusy(false); return; }
-        ask().then(function (k) {
+        ask(true).then(function (k) {
           if (k && k.savedAt && Number(k.fetchedAt) > fa) {
             clearInterval(iv); busy = false; setBusy(false); apply(k.savedAt);
           }

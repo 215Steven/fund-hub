@@ -213,6 +213,7 @@
   function setFav(code, on) {
     for (var k in set) { if (codeOf(k) === code) delete set[k]; }
     if (on) set[keyOf(code)] = 1;
+    ops[code] = on ? CODE : '';
   }
 
   // 自選筆數以不重複的代碼計算，才不會同一檔因為跨三張保單被算三次
@@ -227,31 +228,81 @@
     }
     return n;
   }
+  // 身分與自選短暫存在瀏覽器，工具頁和首頁之間切換時不用每頁重查（首頁用同一份）。
+  // 重新整理一定重查；已到期的人不沿用，贊助確認後馬上看得到變化。
+  var ME = 'fh-me', ME_TTL = 10 * 60000, ops = {};
+  function meTag() { return String((s && s.token) || '').slice(-16); }
+  function isReload() {
+    try { return performance.getEntriesByType('navigation')[0].type === 'reload'; } catch (e) { return false; }
+  }
+  function meGet() {
+    try {
+      var m = JSON.parse(localStorage.getItem(ME) || 'null');
+      if (!m || m.tag !== meTag() || !m.active || !Array.isArray(m.list)) return null;
+      var age = Date.now() - m.at;
+      return age >= 0 && age < ME_TTL ? m : null;
+    } catch (e) { return null; }
+  }
+  function mePut(at) {
+    try {
+      localStorage.setItem(ME, JSON.stringify({ tag: meTag(), at: at, list: Object.keys(set),
+        plan: plan, active: active, daysLeft: daysLeft }));
+    } catch (e) {}
+  }
+  function meDrop() { try { localStorage.removeItem(ME); } catch (e) {} }
+  var meAt = 0;
+  function take(j) {
+    loaded = true;
+    set = {};
+    (j.list || []).forEach(function (k) { set[k] = 1; });
+    if (j.plan) plan = j.plan;
+    if (typeof j.active === 'boolean') active = j.active;
+    daysLeft = (typeof j.daysLeft === 'number') ? j.daysLeft : null;
+  }
   function load() {
+    var m = isReload() ? null : meGet();
+    if (m) { take(m); meAt = m.at; return Promise.resolve(); }
     return fetch('/api/watch').then(function (r) {
       if (!r.ok) throw new Error('watch ' + r.status);
       return r.json();
     }).then(function (j) {
-      loaded = true;
-      set = {};
-      (j.list || []).forEach(function (k) { set[k] = 1; });
-      if (j.plan) plan = j.plan;
-      if (typeof j.active === 'boolean') active = j.active;
-      daysLeft = (typeof j.daysLeft === 'number') ? j.daysLeft : null;
-    }).catch(function () {});
+      take(j);
+      meAt = Date.now();
+      mePut(meAt);
+    }).catch(function () { meDrop(); });
   }
+  // 只送出有改的那幾檔，由伺服器套到最新清單上
   function save() {
-    if (!active) { dirty = false; return; }
+    if (!active) { dirty = false; ops = {}; return; }
     if (!dirty || !loaded) return;
     dirty = false;
+    var sent = ops;
+    ops = {};
     fetch('/api/watch', {
       method: 'POST',
+      keepalive: true,   // 按完星號馬上換頁也送得出去
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ list: Object.keys(set) })
-    }).catch(function () { dirty = true; });
+      body: JSON.stringify({ ops: sent })
+    }).then(function (r) {
+      if (r.status === 403) { meDrop(); return; }   // 剛好到期，不重送
+      if (!r.ok) throw new Error('save ' + r.status);
+      return r.json().then(function (j) {
+        if (dirty || !Array.isArray(j.list)) return;
+        set = {};
+        j.list.forEach(function (k) { set[k] = 1; });
+        meAt = Date.now();
+        mePut(meAt);
+      });
+    }).catch(function () {
+      // 沒存成功：放回去等下一輪重送，期間後來的操作優先
+      for (var c in sent) { if (!(c in ops)) ops[c] = sent[c]; }
+      dirty = true;
+      meDrop();
+    });
   }
   setInterval(save, 2500);
   window.addEventListener('beforeunload', save);
+  window.addEventListener('pagehide', save);   // 手機瀏覽器換頁多半只觸發這個
 
   var bar = document.createElement('div');
   bar.className = 'hub-bar';
@@ -353,6 +404,7 @@
       if (!loaded) { alert('自選清單暫時讀不到，你存過的資料都還在。\n請稍後重新整理再試。'); return; }
       setFav(codeOf(k), !isFav(codeOf(k)));
       dirty = true;
+      mePut(meAt);
       paintStar(row, k);
       if (onlyFav) row.classList.toggle('hub-off', !isFav(codeOf(k)));
       paintBar();
