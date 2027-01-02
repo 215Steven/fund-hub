@@ -6,7 +6,8 @@
  */
 const crypto = require('crypto');
 const { normEmail } = require('./_auth');
-const { whitelist, setWhitelist, planOf, readJson, writeJson, fetchJson, TRIAL_DAYS } = require('./_plan');
+const { whitelist, setWhitelist, planOf, readJson, writeJson, TRIAL_DAYS } = require('./_plan');
+const { loadRecords, purge } = require('./_store');
 const { sigOf, isOptedOut, setOptOut } = require('./unsub');
 
 function ok(req) {
@@ -24,34 +25,12 @@ function csvCell(v) {
   return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 
-async function allLeads() {
-  const { list } = require('@vercel/blob');
-  const out = [];
-  let cursor;
-  do {
-    const page = await list({ prefix: 'leads/', cursor: cursor, limit: 1000 });
-    for (const b of page.blobs) out.push(b);
-    cursor = page.hasMore ? page.cursor : null;
-  } while (cursor);
-  // 一次拿 20 筆，避免一口氣發太多請求
-  const rows = [];
-  for (let i = 0; i < out.length; i += 20) {
-    const part = await Promise.all(out.slice(i, i + 20).map(async (b) => {
-      try {
-        const r = await fetch(b.downloadUrl || b.url, {
-          cache: 'no-store',
-          headers: { Authorization: 'Bearer ' + process.env.BLOB_READ_WRITE_TOKEN }
-        });
-        if (!r.ok) return null;
-        const j = await r.json();
-        j._path = b.pathname;
-        return j;
-      } catch (e) { return null; }
-    }));
-    part.forEach((x) => { if (x) rows.push(x); });
-  }
-  rows.sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
-  return rows;
+const keyOf = (email) => crypto.createHash('sha256').update(email).digest('hex').slice(0, 32);
+
+function leadsOf(rec) {
+  return Object.keys(rec).filter((p) => p.indexOf('leads/') === 0)
+    .map((p) => Object.assign({}, rec[p], { _path: p }))
+    .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
 }
 
 module.exports = async function handler(req, res) {
@@ -100,30 +79,9 @@ module.exports = async function handler(req, res) {
 
     // 待確認的贊助回報
     if (action === 'orders') {
-      const { list } = require('@vercel/blob');
-      const blobs = [];
-      let cur;
-      do {
-        const page = await list({ prefix: 'orders/', cursor: cur, limit: 1000 });
-        page.blobs.forEach((b) => blobs.push(b));
-        cur = page.hasMore ? page.cursor : null;
-      } while (cur);
-      const orders = [];
-      for (let i = 0; i < blobs.length; i += 20) {
-        const part = await Promise.all(blobs.slice(i, i + 20).map(async (b) => {
-          try {
-            const r = await fetch(b.downloadUrl || b.url, {
-              cache: 'no-store',
-              headers: { Authorization: 'Bearer ' + process.env.BLOB_READ_WRITE_TOKEN }
-            });
-            if (!r.ok) return null;
-            const j = await r.json();
-            j._path = b.pathname;
-            return j;
-          } catch (e) { return null; }
-        }));
-        part.forEach((x) => { if (x) orders.push(x); });
-      }
+      const rec = await loadRecords();
+      const orders = Object.keys(rec).filter((p) => p.indexOf('orders/') === 0)
+        .map((p) => Object.assign({}, rec[p], { _path: p }));
       orders.sort((a, b) => String(a.at || '').localeCompare(String(b.at || '')));
       return res.status(200).json({ orders: orders });
     }
@@ -154,15 +112,10 @@ module.exports = async function handler(req, res) {
     // 讀目前學員白名單
     // 原始 user/ blob 傾印，排查用
     if (action === 'users') {
-      const { list } = require('@vercel/blob');
-      const page = await list({ prefix: 'user/', limit: 100 });
-      const rows = [];
-      for (const b of page.blobs) {
-        let j = null;
-        try { j = await fetchJson(b.downloadUrl || b.url); } catch (e) {}
-        rows.push({ path: b.pathname, size: b.size, uploadedAt: b.uploadedAt, data: j });
-      }
-      return res.status(200).json({ count: page.blobs.length, rows: rows });
+      const rec = await loadRecords();
+      const rows = Object.keys(rec).filter((p) => p.indexOf('user/') === 0)
+        .map((p) => ({ path: p, data: rec[p] }));
+      return res.status(200).json({ count: rows.length, rows: rows });
     }
 
     if (action === 'students') {
@@ -185,7 +138,7 @@ module.exports = async function handler(req, res) {
       const email = normEmail((req.query && req.query.email) || '');
       if (!email) return res.status(400).json({ error: 'email required' });
       const { del } = require('@vercel/blob');
-      const rows = await allLeads();
+      const rows = leadsOf(await loadRecords());
       const hit = rows.filter((r) => normEmail(r.email) === email);
       for (const h of hit) { try { await del(h._path); } catch (e) {} }
       // 自選清單與使用者檔案一併刪掉，不然體驗期起算時間會留著
@@ -193,6 +146,8 @@ module.exports = async function handler(req, res) {
       try { await del('watch/' + key + '.json'); } catch (e) {}
       try { await del('user/' + key + '.json'); } catch (e) {}
       try { await del('orders/' + key + '.json'); } catch (e) {}
+      // 後台用的副本也要清掉，不然個資還留著
+      try { await purge(hit.map((h) => h._path).concat(['user/' + key + '.json', 'orders/' + key + '.json'])); } catch (e) {}
       // 也從學員白名單移除
       try {
         const wl = await whitelist(true);
@@ -201,7 +156,8 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ deleted: hit.length });
     }
 
-    const rows = await allLeads();
+    const rec = await loadRecords();
+    const rows = leadsOf(rec);
 
     if (action === 'csv') {
       const wl2 = await whitelist(true);
@@ -239,12 +195,12 @@ module.exports = async function handler(req, res) {
 
     const wl = await whitelist(true);
     await Promise.all(users.map(async (u) => {
-      const prof = await readJson('user/' + crypto.createHash('sha256')
-        .update(u.email).digest('hex').slice(0, 32) + '.json');
+      const prof = rec['user/' + keyOf(u.email) + '.json'];
       const first = (prof && prof.firstAt) || u.at;
       u.firstAt = first;
       const p = await planOf(u.email, first);
-      u.optout = await isOptedOut(u.email);
+      const oo = rec['optout/' + keyOf(u.email) + '.json'];
+      u.optout = !!(oo && oo.out);
       u.plan = p.plan; u.active = p.active;
       u.daysLeft = p.daysLeft; u.endsAt = p.endsAt;
     }));

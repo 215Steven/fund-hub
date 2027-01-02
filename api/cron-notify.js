@@ -9,7 +9,8 @@
  * 沒設 CRON_SECRET 就只允許 Vercel 自己的 user-agent，避免被外部亂打。
  */
 const { emailKey } = require('./_auth');
-const { planOf, readJson, writeJson, fetchJson, TRIAL_DAYS } = require('./_plan');
+const { planOf, readJson, writeJson, TRIAL_DAYS } = require('./_plan');
+const { loadRecords } = require('./_store');
 const { sendMail, SITE, esc } = require('./_mail');
 const { isOptedOut } = require('./unsub');
 
@@ -66,7 +67,6 @@ module.exports = async function handler(req, res) {
   // 先記下這一輪，兩邊同時打進來時後到的那個會被上面擋掉
   try { await writeJson(META, { at: Date.now(), by: backup ? 'backup' : 'cron' }); } catch (e) {}
 
-  const { list } = require('@vercel/blob');
   const out = {
     scanned: 0, sent: 0, skipped: 0, failed: 0,
     dry: !process.env.RESEND_API_KEY || !process.env.MAIL_FROM,
@@ -79,19 +79,14 @@ module.exports = async function handler(req, res) {
   const MAX_PER_RUN = 50;
 
   try {
-    const blobs = [];
-    let cur;
-    do {
-      const page = await list({ prefix: 'user/', cursor: cur, limit: 1000 });
-      page.blobs.forEach((b) => blobs.push(b));
-      cur = page.hasMore ? page.cursor : null;
-    } while (cur);
+    // 走 _store：只重讀有變動的檔案，不會每天把全部會員讀一遍。
+    // 它用 etag 比對，剛寫進去的 notified 一定讀得到，不會重寄。
+    const rec = await loadRecords();
+    const users = Object.keys(rec).filter((p) => p.indexOf('user/') === 0);
 
-    for (const b of blobs) {
+    for (const path of users) {
       out.scanned++;
-      let u = null;
-      // 走 fetchJson（帶破快取參數），否則剛寫進去的 notified 讀不到，會重寄
-      try { u = await fetchJson(b.downloadUrl || b.url); } catch (e) {}
+      const u = rec[path];
       if (!u || !u.email) { why('no-email'); continue; }
 
       const p = await planOf(u.email, u.firstAt);
