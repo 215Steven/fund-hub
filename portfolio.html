@@ -2694,7 +2694,16 @@ window.pfSetOnlyFav = function (on) { _pfOnlyFav = !!on; renderSearchResults(); 
     if (h && h.textContent.indexOf(_pfLocked) < 0) {
       h.textContent = _pfLocked + ' 組合試算';
     }
-    document.title = _pfLocked + ' 組合試算 — 富邦人壽投資型保險';
+    document.title = _pfLocked + ' 組合試算 — 富邦投資型保單（非官方）';
+    // 標的完全相同的其他險種（2027-01-02 逐檔比對富邦資料）
+    var also = { VCCT: '同標的適用：UOS・UOU・VCAT・VCBT・VCDT', VBCT: '同標的適用：VABT・VACT・VBBT（四張皆已停售，供既有保戶查詢）' }[_pfLocked];
+    if (also && h && !document.querySelector('.fh-also')) {
+      var al = document.createElement('div');
+      al.className = 'fh-also';
+      al.style.cssText = 'font-size:12px;line-height:1.5;margin-top:3px;color:rgba(255,255,255,.92)';
+      al.textContent = also;
+      h.parentNode.insertBefore(al, h.nextSibling);
+    }
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', go);
