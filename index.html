@@ -390,15 +390,39 @@
     </picture>
   </section>
 
+  <style id="fh-instag">
+  /* 險種色標：VCCT 青綠、VBCT 灰（停售）、UND 紫。避開漲跌與風險等級用掉的紅藍橘綠。 */
+  .it-vcct{color:#0f6b64;background:#d5f0ec}.it-vbct{color:#475569;background:#e4e9f0}.it-und{color:#6d28d9;background:#ece7fd}
+  .tile.ins .code span{display:inline-block;padding:0 7px;margin-left:-1px;border-radius:5px}
+  .it{display:flex;gap:2px;margin-top:2px;font-family:inherit}
+  .it a{width:22px;text-align:center;line-height:16px;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;
+    font-size:11.5px;font-weight:600;letter-spacing:-.2px;border-radius:4px;text-decoration:none;border:0}
+  .dv-code .it a{border-bottom:0}
+  .it .it-vcct{color:#0f6b64}.it .it-vbct{color:#475569}.it .it-und{color:#6d28d9}
+  .it a:hover{filter:brightness(.95)}
+  /* 險種併到代碼下方，原欄位留空隱藏（其他規則用欄位序號定位，不能直接拿掉） */
+  table.favt th:nth-child(2),table.favt td:nth-child(2),table.dvt th:nth-child(2),table.dvt td:nth-child(2){display:none!important}
+  @media (max-width:620px){.it{gap:4px;margin-top:4px}.it a{width:26px;line-height:22px}}
+  </style>
+  <script>
+  /* 自選與配息變動共用：把險種畫成代碼下方的小色標，順序固定 */
+  window.fhInsTags = function (codes, fund) {
+    var T = { VCCT: 'VC', VBCT: 'VB', UND: 'UN' };
+    return '<span class="it">' + Object.keys(T).filter(function (k) { return codes.indexOf(k) >= 0; }).map(function (k) {
+      var p = k.toLowerCase();
+      return '<a class="it-' + p + '" href="/' + p + '?q=' + encodeURIComponent(fund) + '" title="' + k + '" aria-label="' + k + ' 配息率工具">' + T[k] + '</a>';
+    }).join('') + '</span>';
+  };
+  </script>
   <!-- 未開通 -->
   <div class="grid">
-    <div class="card tile ins"><div class="code">VCCT</div>
+    <div class="card tile ins"><div class="code"><span class="it-vcct">VCCT</span></div>
       <div class="nm">同標的適用：UOS・UOU・VCAT・VCBT・VCDT</div>
       <div class="acts"><a class="act" href="/vcct" data-tool="VCCT" data-blog="https://oosayhi.com/vcct/"><span class="go">配息率工具 →</span></a><a class="act pf" href="/portfolio?ins=VCCT" data-pf="VCCT"><span class="go">組合試算 →</span></a></div></div>
-    <div class="card tile ins"><div class="code">VBCT</div>
+    <div class="card tile ins"><div class="code"><span class="it-vbct">VBCT</span></div>
       <div class="nm">同標的適用：VABT・VACT・VBBT（四張皆停售）</div>
       <div class="acts"><a class="act" href="/vbct" data-tool="VBCT" data-blog="https://oosayhi.com/vbct/"><span class="go">配息率工具 →</span></a><a class="act pf" href="/portfolio?ins=VBCT" data-pf="VBCT"><span class="go">組合試算 →</span></a></div></div>
-    <div class="card tile ins"><div class="code">UND</div>
+    <div class="card tile ins"><div class="code"><span class="it-und">UND</span></div>
       <div class="nm">年年吉祥變額萬能壽險</div>
       <div class="acts"><a class="act" href="/und" data-tool="UND" data-blog="https://oosayhi.com/und/"><span class="go">配息率工具 →</span></a><a class="act pf" href="/portfolio?ins=UND" data-pf="UND"><span class="go">組合試算 →</span></a></div></div>
     <a class="card tile wide" href="/compare" data-compare><span class="pill">新功能</span><div class="code">標的比較</div>
@@ -761,17 +785,15 @@
         var rv = Number(f.rate);
         var has = (f.rate !== '' && f.rate != null && isFinite(rv));
           var hi = has && rv >= 8;
-          var links = f.where.map(function (ins) {
-            return '<a class="fav-ins" href="' + ins.path + '">' + ins.code + '</a>';
-          }).join('');
+          var links = window.fhInsTags(f.where.map(function (ins) { return ins.code; }), f.code);
           var nm = f.url
             ? '<a href="' + f.url + '" target="_blank" rel="noopener">' + favEsc(f.name) + '</a>'
             : favEsc(f.name || f.code);
           var cls = 'fav-mono' + (has ? ' fav-rate' : ' fav-dim') + (hi ? ' hi' : '');
           return '<tr>'
             + '<td class="l fav-nm">' + nm + '</td>'
-            + '<td class="l">' + links + '</td>'
-            + '<td class="l fav-mono fav-code">' + favEsc(f.code) + '</td>'
+            + '<td class="l"></td>'
+            + '<td class="l fav-mono fav-code">' + favEsc(f.code) + links + '</td>'
             + '<td class="l">' + favEsc(f.cur || '') + '</td>'
             + '<td class="fav-mono">' + (f.nav != null ? favEsc(f.nav) : '-') + '</td>'
             + '<td class="' + cls + '" data-v="' + (has ? rv : '') + '">' + (has ? rv.toFixed(2) + '%' : '-') + '</td>'
@@ -1103,17 +1125,15 @@ table.dvt .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
       '</tr></thead><tbody>';
     for (var i = 0; i < rows.length; i++) {
       var o = rows[i];
-      var ins = o.ins.map(function (c) {
-        return '<a class="dv-ins" href="/' + c.toLowerCase() + '?q=' +
-               encodeURIComponent(o.code) + '">' + c + '</a>'; }).join('');
+      var ins = window.fhInsTags(o.ins, o.code);
       var cls = o.pct > 0 ? 'dv-up' : 'dv-dn';
       var sign = o.pct > 0 ? '+' : '';
       h += '<tr' + (isFav(o) ? ' class="is-fav"' : '') + '>' +
         '<td class="dv-nm" title="' + esc(o.nm) + '">' +
           (o.url ? '<a href="' + esc(o.url) + '" target="_blank" rel="noopener">' + esc(o.nm) + '</a>'
                  : esc(o.nm)) + '</td>' +
-        '<td>' + ins + '</td>' +
-        '<td class="dv-code">' + (isFav(o) ? '<span class="dv-star" title="在你的自選裡">★</span>' : '') + codeLink(o) + '</td>' +
+        '<td></td>' +
+        '<td class="dv-code">' + (isFav(o) ? '<span class="dv-star" title="在你的自選裡">★</span>' : '') + codeLink(o) + ins + '</td>' +
         '<td class="dv-mo">' + dvd(o.e1, o.m1) + ' → ' + dvd(o.e0, o.m0) + '</td>' +
         '<td class="r">' + fmt(o.v1) + '</td>' +
         '<td class="r">' + fmt(o.v0) + '</td>' +
