@@ -658,8 +658,11 @@
       document.body.classList.add("member");
       $("h-name").textContent = (s.name ? s.name : "你好");
       retarget(true);
-      loadPlan(s.token);
-      loadFav(s.token);
+      // 方案與自選一次拿，少打一支 API
+      var me = fetch("/api/me?list=1", { headers: { Authorization: "Bearer " + s.token } })
+        .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      loadPlan(me);
+      loadFav(s.token, me);
     } else {
       $("gate").classList.remove("hide");
       $("hello").classList.add("hide");
@@ -684,7 +687,7 @@
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
   
-  async function loadFav(token) {
+  async function loadFav(token, me) {
       var box = $('fav'), body = $('fav-body'), cnt = $('fav-count');
       if (!box || !body) return;
   
@@ -721,9 +724,14 @@
       }
   
       try {
-        var r = await fetch('/api/watch', { headers: { Authorization: 'Bearer ' + token } });
-        if (!r.ok) return;
-        var j = await r.json();
+        var j = await me;
+        if (!j || !Array.isArray(j.list)) {
+          // 讀取失敗不能顯示成「還沒有自選」，會讓人以為資料不見了
+          box.classList.remove('hide');
+          if (cnt) cnt.textContent = '';
+          body.innerHTML = '<div class="fav-empty">自選清單暫時讀不到，你存過的資料都還在，請稍後重新整理。</div>';
+          return;
+        }
         var codes = {};
         (j.list || []).forEach(function (k) { codes[favCodeOf(k)] = 1; });
         var want = Object.keys(codes);
@@ -834,12 +842,11 @@
     upd();
   }
 
-  async function loadPlan(token){
+  async function loadPlan(me){
     var chip = $("h-chip"), sup = $("h-sup"), st = $("h-state");
     try {
-      var r = await fetch("/api/me", { headers: { Authorization: "Bearer " + token } });
-      if (!r.ok) return;
-      var j = await r.json();
+      var j = await me;
+      if (!j || j.degraded) return;
       chip.classList.remove("hide", "trial", "stu", "end");
       if (j.plan === "student") {
         chip.classList.add("stu");

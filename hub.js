@@ -191,7 +191,8 @@
     '}';
   document.head.appendChild(st);
 
-  var set = {}, onlyFav = false, dirty = false;
+  // loaded：清單有沒有成功讀到。沒讀到就不准寫回，否則會用空清單蓋掉原本的。
+  var set = {}, onlyFav = false, dirty = false, loaded = false;
   var plan = 'trial', active = true, daysLeft = null;
   function keyOf(code) { return CODE + '-' + code; }
 
@@ -227,7 +228,11 @@
     return n;
   }
   function load() {
-    return fetch('/api/watch').then(function (r) { return r.json(); }).then(function (j) {
+    return fetch('/api/watch').then(function (r) {
+      if (!r.ok) throw new Error('watch ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      loaded = true;
       set = {};
       (j.list || []).forEach(function (k) { set[k] = 1; });
       if (j.plan) plan = j.plan;
@@ -237,7 +242,7 @@
   }
   function save() {
     if (!active) { dirty = false; return; }
-    if (!dirty) return;
+    if (!dirty || !loaded) return;
     dirty = false;
     fetch('/api/watch', {
       method: 'POST',
@@ -345,6 +350,7 @@
     el.addEventListener('click', function (ev) {
       ev.stopPropagation(); ev.preventDefault();
       if (!active) { alert('體驗期已結束，自選清單暫停使用。\n既有的清單仍保留著，開通後原封不動還在。'); return; }
+      if (!loaded) { alert('自選清單暫時讀不到，你存過的資料都還在。\n請稍後重新整理再試。'); return; }
       setFav(codeOf(k), !isFav(codeOf(k)));
       dirty = true;
       paintStar(row, k);
