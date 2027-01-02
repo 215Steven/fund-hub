@@ -2,7 +2,8 @@
  * 自選清單：綁 Email，四支工具共用一份。
  *
  * GET  /api/watch        → { list: ['VCCT-ACE17', ...] }
- * POST /api/watch {list} → 整份覆寫
+ * POST /api/watch {ops:{代碼:'VCCT'|''}} → 只改這幾檔（空字串＝移除）
+ * POST /api/watch {list} → 整份覆寫（舊頁面相容）
  *
  * 尚未接上 Blob 時回傳 stored:false，前端會自己用 localStorage 擐著，
  * 功能不會壞，只是不能跨裝置。
@@ -62,7 +63,21 @@ module.exports = async function handler(req, res) {
       }
       let body = req.body;
       if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
-      const raw = (body && Array.isArray(body.list)) ? body.list : [];
+      // 沒帶內容就不動，不能當成「清空」
+      if (!body || (!Array.isArray(body.list) && !(body.ops && typeof body.ops === 'object'))) {
+        return res.status(400).json({ error: 'empty' });
+      }
+      let raw = body.list;
+      if (!Array.isArray(raw)) {
+        // 以伺服器上最新的清單為準，只套用這次的增減，
+        // 別的裝置剛加的才不會被舊畫面蓋掉
+        raw = await readList(user.e) || [];
+        Object.keys(body.ops).slice(0, MAX_ITEMS).forEach(function (code) {
+          raw = raw.filter(function (k) { return String(k).slice(String(k).indexOf('-') + 1) !== code; });
+          const ins = String(body.ops[code] || '');
+          if (ins) raw.push(ins + '-' + code);
+        });
+      }
       // 去重、限長、只收得進「險種-代號」這種形式
       const seen = {}, list = [];
       for (let i = 0; i < raw.length && list.length < MAX_ITEMS; i++) {
